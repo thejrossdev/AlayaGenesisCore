@@ -21,7 +21,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
  * the background and the upper region is covered by a dark info panel.
  */
 public abstract class AlayaContainerScreen<C extends AbstractContainerMenu> extends AbstractContainerScreen<C> {
-	protected static final int PANEL_HEIGHT = 82;
+	protected static final int PANEL_HEIGHT = 166;
 	protected static final int TEXT_X = 88;
 	protected static final int BAR_Y = 40;
 	protected static final int BAR_WIDTH = 76;
@@ -29,6 +29,11 @@ public abstract class AlayaContainerScreen<C extends AbstractContainerMenu> exte
 
 	private static final ResourceLocation VANILLA_INVENTORY =
 			ResourceLocation.withDefaultNamespace("textures/gui/container/inventory.png");
+	/** Border thickness of the vanilla container texture (black outline + bevel). */
+	private static final int PANEL_BORDER_WIDTH = 3;
+	/** A plain background texel inside {@link #VANILLA_INVENTORY} (0xFFC6C6C6). */
+	private static final int PANEL_TEXEL_U = 4;
+	private static final int PANEL_TEXEL_V = 4;
 
 	protected AlayaContainerScreen(C container, Inventory playerInventory, Component title) {
 		super(container, playerInventory, title);
@@ -70,13 +75,14 @@ public abstract class AlayaContainerScreen<C extends AbstractContainerMenu> exte
 	protected abstract void renderInfoText(GuiGraphics graphics);
 
 	protected void drawInfoPanel(GuiGraphics graphics) {
-		int x = leftPos;
-		int y = topPos;
-		graphics.fill(x, y, x + imageWidth, y + PANEL_HEIGHT, GuiPalette.PANEL_BG);
-		graphics.fill(x, y, x + imageWidth, y + 1, GuiPalette.PANEL_BORDER);
-		graphics.fill(x, y + PANEL_HEIGHT - 1, x + imageWidth, y + PANEL_HEIGHT, GuiPalette.PANEL_BORDER);
-		graphics.fill(x, y, x + 1, y + PANEL_HEIGHT, GuiPalette.PANEL_BORDER);
-		graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + PANEL_HEIGHT, GuiPalette.PANEL_BORDER);
+		// Fill the panel interior with the vanilla container grey sampled from the
+		// inventory texture itself, so the info area keeps Minecraft's native look
+		// while the beveled border from the full texture blit stays visible.
+		int border = PANEL_BORDER_WIDTH;
+		graphics.blit(VANILLA_INVENTORY,
+				leftPos + border, topPos + border,
+				imageWidth - border * 2, PANEL_HEIGHT - border * 2,
+				PANEL_TEXEL_U, PANEL_TEXEL_V, 1, 1, 256, 256);
 	}
 
 	protected void drawPlayerModel(GuiGraphics graphics, int mouseX, int mouseY) {

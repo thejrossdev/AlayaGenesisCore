@@ -48,9 +48,6 @@ public class LanguageProviderEn extends LanguageProvider {
         // Status screen
         add(TranslateKeys.TABS_INVENTORY, "Inventory");
         add(TranslateKeys.TABS_LEVELING, "Leveling Stats");
-        add(TranslateKeys.TABS_ATTRIBUTES, "Apothic Attributes");
-        add(TranslateKeys.TABS_COMING_SOON, "Coming soon");
-        add(TranslateKeys.TABS_MISSING, "Apothic Attributes is not installed");
         add(TranslateKeys.STATUS_LEVEL, "Level: %s");
         add(TranslateKeys.STATUS_XP, "%s / %s XP");
         add(TranslateKeys.STATUS_MAX_LEVEL, "Max Level");

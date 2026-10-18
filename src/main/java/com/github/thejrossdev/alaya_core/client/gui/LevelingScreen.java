@@ -21,7 +21,6 @@ public class LevelingScreen extends AlayaContainerScreen<StatusContainer> {
 	protected void addStatusTabs() {
 		addTabButton(StatusTab.INVENTORY, false, 0);
 		addTabButton(StatusTab.LEVELING, true, 1);
-		addTabButton(StatusTab.ATTRIBUTES, false, 2);
 	}
 
 	@Override

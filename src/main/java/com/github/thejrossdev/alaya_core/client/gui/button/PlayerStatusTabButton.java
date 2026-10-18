@@ -75,7 +75,6 @@ public class PlayerStatusTabButton extends Button {
 		return switch (tab) {
 			case INVENTORY -> new ItemStack(Items.CHEST);
 			case LEVELING -> new ItemStack(Items.EXPERIENCE_BOTTLE);
-			case ATTRIBUTES -> new ItemStack(Items.NETHER_STAR);
 		};
 	}
 }

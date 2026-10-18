@@ -50,9 +50,6 @@ public class LanguageProviderRu extends LanguageProvider {
         // Status screen
         add(TranslateKeys.TABS_INVENTORY, "Инвентарь");
         add(TranslateKeys.TABS_LEVELING, "Статистика уровней");
-        add(TranslateKeys.TABS_ATTRIBUTES, "Атрибуты (Apothic)");
-        add(TranslateKeys.TABS_COMING_SOON, "В разработке");
-        add(TranslateKeys.TABS_MISSING, "Apothic Attributes не установлена");
         add(TranslateKeys.STATUS_LEVEL, "Уровень: %s");
         add(TranslateKeys.STATUS_XP, "%s / %s ОП");
         add(TranslateKeys.STATUS_MAX_LEVEL, "Максимальный уровень");

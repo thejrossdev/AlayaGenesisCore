@@ -12,12 +12,17 @@ public final class GuiPalette {
 	public static final int ACCENT = 0xFFFFC24B;
 	public static final int ACCENT_DARK = 0xFFC7902A;
 
-	public static final int TEXT_TITLE = 0xFFFFC24B;
-	public static final int TEXT_PRIMARY = 0xFFF2F2F2;
-	public static final int TEXT_SECONDARY = 0xFF9FA0A8;
+	// Text colours are tuned for the vanilla container-grey panel (0xFFC6C6C6).
+	public static final int TEXT_TITLE = 0xFF9A6A00;
+	public static final int TEXT_PRIMARY = 0xFF404040;
+	public static final int TEXT_SECONDARY = 0xFF5B5B5B;
 
 	public static final int BAR_BG = 0xFF111116;
 	public static final int BAR_BORDER = 0xFF3A3A44;
+
+	public static final int SCROLL_TRACK_BG = 0xFF8B8B8B;
+	public static final int SCROLL_TRACK_HIGHLIGHT = 0xFFFFFFFF;
+	public static final int SCROLL_TRACK_SHADOW = 0xFF373737;
 
 	public static final int TAB_ACTIVE_BG = 0xFF2E2E38;
 	public static final int TAB_INACTIVE_BG = 0xFF1A1A1E;

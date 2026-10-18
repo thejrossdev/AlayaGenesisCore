@@ -21,7 +21,7 @@ public class StatusContainer extends AbstractContainerMenu {
 	public StatusContainer(int windowId, Inventory playerInventory, StatusTab tab) {
 		super(ModMenuTypes.STATUS.get(), windowId);
 		this.tab = tab;
-		addPlayerInventorySlots(playerInventory);
+//		addPlayerInventorySlots(playerInventory);
 	}
 
 	public StatusTab getTab() {

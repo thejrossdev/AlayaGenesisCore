@@ -32,7 +32,6 @@ public final class ClientScreenEvents {
 		AbstractContainerScreen<?> containerScreen = inventoryScreen;
 		event.addListener(tabButton(StatusTab.INVENTORY, true, containerScreen, 0));
 		event.addListener(tabButton(StatusTab.LEVELING, false, containerScreen, 1));
-		event.addListener(tabButton(StatusTab.ATTRIBUTES, false, containerScreen, 2));
 	}
 
 	@SubscribeEvent

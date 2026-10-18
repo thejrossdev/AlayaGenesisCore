@@ -2,7 +2,6 @@ package com.github.thejrossdev.alaya_core.client;
 
 import com.github.thejrossdev.alaya_core.Alaya_core;
 import com.github.thejrossdev.alaya_core.client.gui.AlayaContainerScreen;
-import com.github.thejrossdev.alaya_core.client.gui.AttributesScreen;
 import com.github.thejrossdev.alaya_core.client.gui.LevelingScreen;
 import com.github.thejrossdev.alaya_core.common.menu.StatusContainer;
 import com.github.thejrossdev.alaya_core.init.ModKeyBindings;
@@ -34,7 +33,6 @@ public final class ClientProxy {
 
 	private static AlayaContainerScreen<StatusContainer> createScreen(StatusContainer menu, Inventory inventory, Component title) {
 		return switch (menu.getTab()) {
-			case ATTRIBUTES -> new AttributesScreen(menu, inventory, title);
 			case LEVELING, INVENTORY -> new LevelingScreen(menu, inventory, title);
 		};
 	}

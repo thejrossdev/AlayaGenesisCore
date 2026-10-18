@@ -14,16 +14,13 @@ public enum StatusTab {
 	/** Vanilla player inventory screen. */
 	INVENTORY,
 	/** Leveling stats tab. */
-	LEVELING,
-	/** Apothic Attributes tab (placeholder shell for now). */
-	ATTRIBUTES;
+	LEVELING;
 
 	/** Translatable display name used for the screen title and the tab tooltip. */
 	public Component displayName() {
 		return Component.translatable(switch (this) {
 			case INVENTORY -> TranslateKeys.TABS_INVENTORY;
 			case LEVELING -> TranslateKeys.TABS_LEVELING;
-			case ATTRIBUTES -> TranslateKeys.TABS_ATTRIBUTES;
 		});
 	}
 }

@@ -37,7 +37,6 @@ public class TranslateKeys {
     // Status screen tabs
     TABS_INVENTORY = translateModKey("tabs", "inventory"),
             TABS_LEVELING = translateModKey("tabs", "leveling"),
-            TABS_ATTRIBUTES = translateModKey("tabs", "attributes"),
             TABS_COMING_SOON = translateModKey("tabs", "coming_soon"),
             TABS_MISSING = translateModKey("tabs", "missing"),
 
