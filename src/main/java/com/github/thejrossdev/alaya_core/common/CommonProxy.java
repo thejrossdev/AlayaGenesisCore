@@ -5,6 +5,7 @@ import com.github.thejrossdev.alaya_core.config.ConfigRegistry;
 import com.github.thejrossdev.alaya_core.config.leveling.LevelingConfig;
 import com.github.thejrossdev.alaya_core.init.ModAttributes;
 import com.github.thejrossdev.alaya_core.init.ModFeatures;
+import com.github.thejrossdev.alaya_core.init.ModMenuTypes;
 import com.github.thejrossdev.alaya_core.init.ModSounds;
 import com.mojang.logging.LogUtils;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -32,6 +33,7 @@ public class CommonProxy {
 		ModFeatures.register(bus);
 		ModSounds.register(bus);
 		ModAttributes.register(bus);
+		ModMenuTypes.register(bus);
 
 		ConfigRegistry.get().register("leveling", LevelingConfig.getInstance());
 	}

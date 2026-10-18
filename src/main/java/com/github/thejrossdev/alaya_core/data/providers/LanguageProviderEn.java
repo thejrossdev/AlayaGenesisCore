@@ -44,6 +44,18 @@ public class LanguageProviderEn extends LanguageProvider {
         add(TranslateKeys.TOOLTIP_KEY_CTRL, "§7Press §eCTRL §7for statistics");
         add(TranslateKeys.TOOLTIP_KEY_SHIFT, "§7Press §eSHIFT §7for tips");
         add(TranslateKeys.TOOLTIP_KEY_ALT_CTRL, "§7Press §eALT+CTRL §7for hidden data");
+
+        // Status screen
+        add(TranslateKeys.TABS_INVENTORY, "Inventory");
+        add(TranslateKeys.TABS_LEVELING, "Leveling Stats");
+        add(TranslateKeys.TABS_ATTRIBUTES, "Apothic Attributes");
+        add(TranslateKeys.TABS_COMING_SOON, "Coming soon");
+        add(TranslateKeys.TABS_MISSING, "Apothic Attributes is not installed");
+        add(TranslateKeys.STATUS_LEVEL, "Level: %s");
+        add(TranslateKeys.STATUS_XP, "%s / %s XP");
+        add(TranslateKeys.STATUS_MAX_LEVEL, "Max Level");
+        add(TranslateKeys.KEY_CATEGORY, "Alaya Core");
+        add(TranslateKeys.KEY_OPEN_STATUS, "Open Status Screen");
     }
 
     public void specialText(Item key, String type, String translation) {

@@ -34,6 +34,22 @@ public class TranslateKeys {
     COMMAND_PLAYER_ONLY = translateModKey("command.player_only"),
             COMMAND_NO_PERM = translateModKey("command.no_permission"),
 
+    // Status screen tabs
+    TABS_INVENTORY = translateModKey("tabs", "inventory"),
+            TABS_LEVELING = translateModKey("tabs", "leveling"),
+            TABS_ATTRIBUTES = translateModKey("tabs", "attributes"),
+            TABS_COMING_SOON = translateModKey("tabs", "coming_soon"),
+            TABS_MISSING = translateModKey("tabs", "missing"),
+
+    // Status screen content
+    STATUS_LEVEL = translateModKey("status", "level"),
+            STATUS_XP = translateModKey("status", "xp"),
+            STATUS_MAX_LEVEL = translateModKey("status", "max_level"),
+
+    // Keybinds
+    KEY_CATEGORY = "key.categories." + Alaya_core.MODID,
+            KEY_OPEN_STATUS = "key." + Alaya_core.MODID + ".open_status",
+
     // Leveling
     LEVELING_XP_GRAINED = translateModKey("xp_gained"),
             LEVELING_LEVELS_EMPTY = translateModKey("levels_empty"),

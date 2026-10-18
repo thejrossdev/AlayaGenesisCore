@@ -46,6 +46,18 @@ public class LanguageProviderRu extends LanguageProvider {
         add(TranslateKeys.TOOLTIP_KEY_CTRL, "§7Нажмите §eCTRL §7для статистики");
         add(TranslateKeys.TOOLTIP_KEY_SHIFT, "§7Нажмите §eSHIFT §7для советов");
         add(TranslateKeys.TOOLTIP_KEY_ALT_CTRL, "§7Нажмите §eALT+CTRL §7для скрытых данных");
+
+        // Status screen
+        add(TranslateKeys.TABS_INVENTORY, "Инвентарь");
+        add(TranslateKeys.TABS_LEVELING, "Статистика уровней");
+        add(TranslateKeys.TABS_ATTRIBUTES, "Атрибуты (Apothic)");
+        add(TranslateKeys.TABS_COMING_SOON, "В разработке");
+        add(TranslateKeys.TABS_MISSING, "Apothic Attributes не установлена");
+        add(TranslateKeys.STATUS_LEVEL, "Уровень: %s");
+        add(TranslateKeys.STATUS_XP, "%s / %s ОП");
+        add(TranslateKeys.STATUS_MAX_LEVEL, "Максимальный уровень");
+        add(TranslateKeys.KEY_CATEGORY, "Alaya Core");
+        add(TranslateKeys.KEY_OPEN_STATUS, "Открыть экран статуса");
     }
 
     public void specialText(Item key, String type, String translation) {
