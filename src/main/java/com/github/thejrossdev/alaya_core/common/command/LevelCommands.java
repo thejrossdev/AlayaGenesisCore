@@ -3,7 +3,7 @@ package com.github.thejrossdev.alaya_core.common.command;
 import com.github.thejrossdev.alaya_core.Alaya_core;
 import com.github.thejrossdev.alaya_core.common.constant.TranslateKeys;
 import com.github.thejrossdev.alaya_core.common.event.LevelingEvents;
-import com.github.thejrossdev.alaya_core.common.leveling.LevelXpCache;
+import com.github.thejrossdev.alaya_core.common.features.leveling.LevelXpCache;
 import com.github.thejrossdev.alaya_core.init.ModCapabilities;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;

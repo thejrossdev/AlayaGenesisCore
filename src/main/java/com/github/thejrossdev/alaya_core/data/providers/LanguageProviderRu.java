@@ -55,6 +55,23 @@ public class LanguageProviderRu extends LanguageProvider {
         add(TranslateKeys.STATUS_MAX_LEVEL, "Максимальный уровень");
         add(TranslateKeys.KEY_CATEGORY, "Alaya Core");
         add(TranslateKeys.KEY_OPEN_STATUS, "Открыть экран статуса");
+
+        // Witch curse
+        add(TranslateKeys.CURSE_APPLIED, "§5Ведьма прокляла вас. Проклятие не исчезнет само.");
+        add(TranslateKeys.CURSE_LIFTED_BY_KILL, "§aВедьма мертва, и её проклятие снято.");
+        add(TranslateKeys.CURSE_LIFTED_BY_POTION, "§aПроклятие снято.");
+        add(TranslateKeys.CURSE_ALREADY_CURSED, "§7Вы уже прокляты.");
+        add(TranslateKeys.CURSE_COMMAND_APPLIED, "§5Проклятие наложено на %s.");
+        add(TranslateKeys.CURSE_COMMAND_CLEARED, "§aПроклятие снято с %s.");
+        add(TranslateKeys.CURSE_COMMAND_TARGET_MISSING, "§cИгрок не найден.");
+
+        // Effects and potions
+        add("effect.alaya_core.witch_curse", "Проклятие ведьмы");
+        add("effect.alaya_core.curse_break", "Снятие проклятия");
+        add("item.minecraft.potion.effect.curse_break", "Зелье снятия проклятия");
+        add("item.minecraft.splash_potion.effect.curse_break", "Взрывное зелье снятия проклятия");
+        add("item.minecraft.lingering_potion.effect.curse_break", "Туманное зелье снятия проклятия");
+        add("item.minecraft.tipped_arrow.effect.curse_break", "Стрела снятия проклятия");
     }
 
     public void specialText(Item key, String type, String translation) {

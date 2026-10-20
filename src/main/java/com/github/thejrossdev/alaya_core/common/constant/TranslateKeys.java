@@ -58,5 +58,14 @@ public class TranslateKeys {
             LEVELING_INFO_XP = translateModKey("info_xp"),
             LEVELING_SET_LEVEL = translateModKey("set_level"),
             LEVELING_SET_XP = translateModKey("set_xp"),
-            LEVELING_LEVEL_UP = translateModKey("level_up");
+            LEVELING_LEVEL_UP = translateModKey("level_up"),
+
+    // Witch curse
+    CURSE_APPLIED = translateModKey("curse.applied"),
+            CURSE_LIFTED_BY_KILL = translateModKey("curse.lifted_by_kill"),
+            CURSE_LIFTED_BY_POTION = translateModKey("curse.lifted_by_potion"),
+            CURSE_ALREADY_CURSED = translateModKey("curse.already_cursed"),
+            CURSE_COMMAND_APPLIED = translateModKey("curse.command_applied"),
+            CURSE_COMMAND_CLEARED = translateModKey("curse.command_cleared"),
+            CURSE_COMMAND_TARGET_MISSING = translateModKey("curse.command_target_missing");
 }

@@ -1,4 +1,4 @@
-package com.github.thejrossdev.alaya_core.common.leveling;
+package com.github.thejrossdev.alaya_core.common.features.leveling;
 
 import com.github.thejrossdev.alaya_core.config.leveling.LevelingConfig;
 

@@ -1,0 +1,1 @@
+com.github.thejrossdev.alaya_core.compat.kubejs.AlayaCoreKubeJSPlugin

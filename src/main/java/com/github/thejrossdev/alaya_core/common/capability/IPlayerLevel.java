@@ -1,12 +1,13 @@
 package com.github.thejrossdev.alaya_core.common.capability;
 
+import com.github.thejrossdev.alaya_core.common.features.leveling.LevelXpCache;
 import net.minecraft.nbt.CompoundTag;
 
 /**
  * Player-independent leveling state: own XP and derived level.
  *
  * Only raw XP is stored; the level is always derived through
- * {@link com.github.thejrossdev.alaya_core.common.leveling.LevelXpCache}.
+ * {@link LevelXpCache}.
  */
 public interface IPlayerLevel {
 	long getXp();

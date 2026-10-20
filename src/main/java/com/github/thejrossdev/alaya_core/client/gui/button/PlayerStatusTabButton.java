@@ -18,8 +18,9 @@ import java.util.function.IntSupplier;
  * follow the container when the GUI is resized or the recipe book shifts it.
  */
 public class PlayerStatusTabButton extends Button {
-	private static final int WIDTH = 26;
-	private static final int HEIGHT = 20;
+	/** Tab width; also used to reserve room for the tab column next to the inventory. */
+	public static final int WIDTH = 26;
+	public static final int HEIGHT = 20;
 
 	private final StatusTab tab;
 	private final boolean selected;

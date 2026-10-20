@@ -3,7 +3,7 @@ package com.github.thejrossdev.alaya_core.client.gui;
 import com.github.thejrossdev.alaya_core.common.constant.TranslateKeys;
 import com.github.thejrossdev.alaya_core.common.menu.StatusContainer;
 import com.github.thejrossdev.alaya_core.common.menu.StatusTab;
-import com.github.thejrossdev.alaya_core.common.leveling.LevelXpCache;
+import com.github.thejrossdev.alaya_core.common.features.leveling.LevelXpCache;
 import com.github.thejrossdev.alaya_core.init.ModCapabilities;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;

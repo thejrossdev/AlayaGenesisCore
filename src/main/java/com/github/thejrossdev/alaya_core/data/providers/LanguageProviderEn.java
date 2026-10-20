@@ -53,6 +53,23 @@ public class LanguageProviderEn extends LanguageProvider {
         add(TranslateKeys.STATUS_MAX_LEVEL, "Max Level");
         add(TranslateKeys.KEY_CATEGORY, "Alaya Core");
         add(TranslateKeys.KEY_OPEN_STATUS, "Open Status Screen");
+
+        // Witch curse
+        add(TranslateKeys.CURSE_APPLIED, "§5A witch has cursed you. The curse will not fade.");
+        add(TranslateKeys.CURSE_LIFTED_BY_KILL, "§aThe witch is dead and her curse is broken.");
+        add(TranslateKeys.CURSE_LIFTED_BY_POTION, "§aThe curse has been lifted.");
+        add(TranslateKeys.CURSE_ALREADY_CURSED, "§7You are already cursed.");
+        add(TranslateKeys.CURSE_COMMAND_APPLIED, "§5Curse applied to %s.");
+        add(TranslateKeys.CURSE_COMMAND_CLEARED, "§aCurse lifted from %s.");
+        add(TranslateKeys.CURSE_COMMAND_TARGET_MISSING, "§cPlayer not found.");
+
+        // Effects and potions
+        add("effect.alaya_core.witch_curse", "Witch's Curse");
+        add("effect.alaya_core.curse_break", "Curse Breaking");
+        add("item.minecraft.potion.effect.curse_break", "Potion of Curse Breaking");
+        add("item.minecraft.splash_potion.effect.curse_break", "Splash Potion of Curse Breaking");
+        add("item.minecraft.lingering_potion.effect.curse_break", "Lingering Potion of Curse Breaking");
+        add("item.minecraft.tipped_arrow.effect.curse_break", "Arrow of Curse Breaking");
     }
 
     public void specialText(Item key, String type, String translation) {
