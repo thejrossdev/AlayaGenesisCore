@@ -93,6 +93,11 @@ public class RingComponent implements GuiComponent {
 	}
 
 	@Override
+	public int preferredWidth(Font font) {
+		return Math.round(this.radius * 2.0F);
+	}
+
+	@Override
 	public int preferredHeight(Font font, int width) {
 		return Math.round(this.radius * 2.0F);
 	}

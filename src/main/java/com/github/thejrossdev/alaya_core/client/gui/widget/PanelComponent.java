@@ -10,13 +10,19 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Dark glass container: drop shadow, gradient body, outline, bevelled top edge and an
- * inner {@link StackLayout} of pieces.
+ * Container that frames a stack of components: drop shadow, body, outline, bevelled
+ * top edge and the pieces inside.
  *
  * <p>This is the puzzle frame. Assemble one by handing it a stack, then draw it at any
  * origin; it reports the size it needs so a screen can centre it. Padding and corner
  * radius are adjustable, which is what lets the same frame serve a small popup and the
  * main status panel.</p>
+ *
+ * <p>The panel measures what it holds: the width of the widest piece and the summed
+ * height of all of them. The measurement is taken when a piece is added and then
+ * kept, so a screen can ask for the size of its panel every frame without paying for
+ * the measurement again. With {@link #fitContent(boolean)} the panel shrinks to that
+ * measurement instead of filling the width it is given.</p>
  *
  * <p>The body can be painted from a texture instead of the built-in gradient. The
  * outline is always drawn, so a textured body keeps the same silhouette as a flat
@@ -34,7 +40,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * @since 1.0
  */
-public class PanelComponent {
+public class PanelComponent implements GuiComponent {
 	/** Default inner padding in GUI pixels. */
 	public static final int DEFAULT_PADDING = 12;
 
@@ -46,6 +52,13 @@ public class PanelComponent {
 	@Nullable
 	private GuiTexture background;
 	private int borderColor = GuiPalette.PANEL_BORDER;
+	private boolean fitContent;
+	private boolean sunken;
+
+	@Nullable
+	private Font measuredFont;
+	private int measuredContentWidth = -1;
+	private int measuredContentHeight = -1;
 
 	/**
 	 * Creates a panel around a content stack.
@@ -118,6 +131,49 @@ public class PanelComponent {
 	}
 
 	/**
+	 * Turns the recessed look on or off.
+	 *
+	 * <p>A sunken panel is drawn as a recess in the surface it sits on: darker, without
+	 * a shadow and with a softer outline. It is the right look for the surface a list
+	 * or a block of statistics sits on.</p>
+	 *
+	 * @param sunken whether the panel is drawn as a recess
+	 * @return this panel, for chaining
+	 */
+	public PanelComponent sunken(boolean sunken) {
+		this.sunken = sunken;
+		return this;
+	}
+
+	/**
+	 * Makes the panel shrink to its content instead of filling the width it is given.
+	 *
+	 * <p>With the flag on, the panel is as wide as the widest piece it holds and as
+	 * tall as all of them together; with it off, the panel takes the width it is given
+	 * and only the height follows the content.</p>
+	 *
+	 * @param fitContent whether the panel fits its content
+	 * @return this panel, for chaining
+	 */
+	public PanelComponent fitContent(boolean fitContent) {
+		this.fitContent = fitContent;
+		return this;
+	}
+
+	/**
+	 * Appends a component to the panel and measures the panel again.
+	 *
+	 * @param component the piece to add
+	 * @return this panel, for chaining
+	 */
+	public PanelComponent add(@NotNull GuiComponent component) {
+		this.content.add(component);
+		this.measuredContentWidth = -1;
+		this.measuredContentHeight = -1;
+		return this;
+	}
+
+	/**
 	 * Returns the content stack, so callers can update values in place.
 	 *
 	 * @return the content stack
@@ -127,105 +183,102 @@ public class PanelComponent {
 	}
 
 	/**
-	 * Width the panel needs for its content.
+	 * Returns the measured width of the pieces inside the panel.
 	 *
 	 * @param font the font used for text metrics
-	 * @param width the content width to assume
-	 * @return total width including padding
+	 * @return the width the content needs, in GUI pixels
 	 */
-	public int preferredWidth(Font font, int width) {
-		return width + this.padding * 2;
+	public int contentWidth(Font font) {
+		this.measure(font);
+		return this.measuredContentWidth;
 	}
 
 	/**
-	 * Height the panel needs for its content.
+	 * Returns the measured height of the pieces inside the panel.
 	 *
 	 * @param font the font used for text metrics
-	 * @param contentWidth width available to the content
-	 * @return total height including padding
+	 * @return the height the content needs, in GUI pixels
 	 */
-	public int preferredHeight(Font font, int contentWidth) {
+	public int contentHeight(Font font) {
+		this.measure(font);
+		return this.measuredContentHeight;
+	}
+
+	@Override
+	public int preferredWidth(Font font) {
+		if (!this.fitContent) {
+			return 0;
+		}
+
+		return this.contentWidth(font) + this.padding * 2;
+	}
+
+	@Override
+	public int preferredHeight(Font font, int width) {
+		int contentWidth = this.fitContent
+				? this.contentWidth(font)
+				: Math.max(0, width - this.padding * 2);
+
 		return this.content.height(font, contentWidth) + this.padding * 2;
 	}
 
 	/**
-	 * Paints the frame and its content.
+	 * Takes the measurement of the content and stores it.
 	 *
-	 * @param graphics the draw context
-	 * @param font the font to measure and draw with
-	 * @param x panel left edge
-	 * @param y panel top edge
-	 * @param width panel width
-	 * @param height panel height
-	 * @param alpha animation alpha in {@code [0, 1]}
+	 * @param font the font used for text metrics
 	 */
-	public void render(GuiGraphics graphics, Font font, int x, int y, int width, int height,
-					   float alpha) {
-		if (this.shadowLayers > 0) {
-			GuiRender.shadow(graphics, x, y, width, height, this.radius, this.shadowLayers,
-					this.shadowOpacity * alpha);
+	private void measure(Font font) {
+		if (this.measuredFont == font && this.measuredContentWidth >= 0) {
+			return;
 		}
 
-		if (this.background != null) {
-			this.background.render(graphics, x, y, width, height,
-					GuiAnim.fade(GuiPalette.PANEL_TOP, alpha));
+		this.measuredFont = font;
+		this.measuredContentWidth = this.content.width(font);
+		this.measuredContentHeight = this.content.height(font, this.measuredContentWidth);
+	}
+
+	@Override
+	public void render(GuiGraphics graphics, Font font, int x, int y, int width, float alpha) {
+		int panelWidth = this.fitContent ? Math.min(width, this.preferredWidth(font)) : width;
+		int height = this.preferredHeight(font, panelWidth);
+
+		if (this.sunken) {
+			if (this.background != null) {
+				this.background.render(graphics, x, y, panelWidth, height,
+						GuiAnim.fade(GuiPalette.PANEL_SUNKEN_TOP, alpha));
+			} else {
+				GuiRender.roundedPanelGradient(graphics, x, y, panelWidth, height, 7.0F,
+						GuiAnim.fade(GuiPalette.PANEL_SUNKEN_TOP, alpha),
+						GuiAnim.fade(GuiPalette.PANEL_SUNKEN_BOTTOM, alpha),
+						GuiAnim.fade(GuiPalette.DIVIDER, alpha));
+			}
 		} else {
-			GuiRender.roundedGradient(graphics, x + 1, y + 1, width - 2, height - 2,
-					Math.max(0.0F, this.radius - 1.0F),
-					GuiAnim.fade(GuiPalette.PANEL_TOP, alpha),
-					GuiAnim.fade(GuiPalette.PANEL_BOTTOM, alpha));
-		}
+			if (this.shadowLayers > 0) {
+				GuiRender.shadow(graphics, x, y, panelWidth, height, this.radius, this.shadowLayers,
+						this.shadowOpacity * alpha);
+			}
 
-		int outline = GuiAnim.fade(this.borderColor, alpha);
-		if ((outline >>> 24) != 0) {
-			GuiRender.roundedStroke(graphics, x, y, width, height, this.radius, 1.0F, outline);
-		}
+			if (this.background != null) {
+				this.background.render(graphics, x, y, panelWidth, height,
+						GuiAnim.fade(GuiPalette.PANEL_TOP, alpha));
+			} else {
+				GuiRender.roundedGradient(graphics, x + 1, y + 1, panelWidth - 2, height - 2,
+						Math.max(0.0F, this.radius - 1.0F),
+						GuiAnim.fade(GuiPalette.PANEL_TOP, alpha),
+						GuiAnim.fade(GuiPalette.PANEL_BOTTOM, alpha));
+			}
 
-		GuiRender.topHighlight(graphics, x + 1, y + 1, width - 2,
-				Math.max(0.0F, this.radius - 1.0F), GuiAnim.fade(GuiPalette.HIGHLIGHT, alpha));
+			int outline = GuiAnim.fade(this.borderColor, alpha);
+			if ((outline >>> 24) != 0) {
+				GuiRender.roundedStroke(graphics, x, y, panelWidth, height, this.radius, 1.0F,
+						outline);
+			}
+
+			GuiRender.topHighlight(graphics, x + 1, y + 1, panelWidth - 2,
+					Math.max(0.0F, this.radius - 1.0F), GuiAnim.fade(GuiPalette.HIGHLIGHT, alpha));
+		}
 
 		this.content.render(graphics, font, x + this.padding, y + this.padding,
-				width - this.padding * 2, alpha);
-	}
-
-	/**
-	 * Paints a recessed inner surface, used behind lists and stat blocks.
-	 *
-	 * @param graphics the draw context
-	 * @param x left edge
-	 * @param y top edge
-	 * @param width surface width
-	 * @param height surface height
-	 * @param alpha animation alpha in {@code [0, 1]}
-	 */
-	public static void renderSunken(GuiGraphics graphics, int x, int y, int width, int height,
-									float alpha) {
-		renderSunken(graphics, x, y, width, height, alpha, null);
-	}
-
-	/**
-	 * Paints a recessed inner surface, optionally from a texture.
-	 *
-	 * <p>The texture replaces the sunken gradient, so a nine-sliced texture keeps the
-	 * soft corners of the recess whatever the texture looks like.</p>
-	 *
-	 * @param graphics the draw context
-	 * @param x left edge
-	 * @param y top edge
-	 * @param width surface width
-	 * @param height surface height
-	 * @param alpha animation alpha in {@code [0, 1]}
-	 * @param background texture painted as the recess, or {@code null} for the gradient
-	 */
-	public static void renderSunken(GuiGraphics graphics, int x, int y, int width, int height,
-									float alpha, @Nullable GuiTexture background) {
-		if (background == null) {
-			GuiRender.roundedGradient(graphics, x, y, width, height, 7.0F,
-					GuiAnim.fade(GuiPalette.PANEL_SUNKEN_TOP, alpha),
-					GuiAnim.fade(GuiPalette.PANEL_SUNKEN_BOTTOM, alpha));
-		} else {
-			background.render(graphics, x, y, width, height,
-					GuiAnim.fade(GuiPalette.PANEL_SUNKEN_TOP, alpha));
-		}
+				Math.max(0, panelWidth - this.padding * 2), alpha);
 	}
 }

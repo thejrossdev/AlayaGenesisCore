@@ -6,7 +6,6 @@ import com.github.thejrossdev.alaya_core.config.curse.CurseConfig;
 import com.github.thejrossdev.alaya_core.config.leveling.LevelingConfig;
 import com.github.thejrossdev.alaya_core.init.ModAttributes;
 import com.github.thejrossdev.alaya_core.init.ModFeatures;
-import com.github.thejrossdev.alaya_core.init.ModMenuTypes;
 import com.github.thejrossdev.alaya_core.init.ModMobEffects;
 import com.github.thejrossdev.alaya_core.init.ModPotions;
 import com.github.thejrossdev.alaya_core.init.ModSounds;
@@ -36,7 +35,6 @@ public class CommonProxy {
 		ModFeatures.register(bus);
 		ModSounds.register(bus);
 		ModAttributes.register(bus);
-		ModMenuTypes.register(bus);
 		ModMobEffects.register(bus);
 		ModPotions.register(bus);
 

@@ -1,11 +1,10 @@
 package com.github.thejrossdev.alaya_core.client.event;
 
 import com.github.thejrossdev.alaya_core.Alaya_core;
-import com.github.thejrossdev.alaya_core.init.ModKeyBindings;
 import com.github.thejrossdev.alaya_core.client.gui.button.PlayerStatusTabButton;
+import com.github.thejrossdev.alaya_core.client.screen.AlayaCenterScreen;
 import com.github.thejrossdev.alaya_core.common.menu.StatusTab;
-import com.github.thejrossdev.alaya_core.init.ModPayloadHandlers;
-import com.github.thejrossdev.alaya_core.network.SwitchStatusTabPacket;
+import com.github.thejrossdev.alaya_core.init.ModKeyBindings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -17,7 +16,11 @@ import net.minecraftforge.fml.common.Mod;
 
 /**
  * Injects status tabs into the vanilla inventory screen and opens the status
- * screen from the key binding.
+ * window from the key binding.
+ *
+ * <p>The window is a plain client screen, so it can be opened from anywhere: the
+ * tabs in the inventory, the key binding, or any other place that decides to show
+ * the status of the player.</p>
  */
 @Mod.EventBusSubscriber(modid = Alaya_core.MODID, value = Dist.CLIENT)
 public final class ClientScreenEvents {
@@ -46,7 +49,7 @@ public final class ClientScreenEvents {
 		}
 
 		while (ModKeyBindings.OPEN_STATUS.consumeClick()) {
-			ModPayloadHandlers.INSTANCE.sendToServer(new SwitchStatusTabPacket(StatusTab.LEVELING));
+			minecraft.setScreen(new AlayaCenterScreen(StatusTab.LEVELING));
 		}
 	}
 
@@ -54,6 +57,20 @@ public final class ClientScreenEvents {
 			AbstractContainerScreen<?> screen, int index) {
 		return new PlayerStatusTabButton(tab, selected, screen.getXSize(), 4 + index * 22,
 				screen::getGuiLeft, screen::getGuiTop,
-				button -> ModPayloadHandlers.INSTANCE.sendToServer(new SwitchStatusTabPacket(tab)));
+				button -> openStatus(tab));
+	}
+
+	/**
+	 * Opens the status window on a tab.
+	 *
+	 * @param tab the tab to show
+	 */
+	private static void openStatus(StatusTab tab) {
+		if (tab == StatusTab.INVENTORY) {
+			return;
+		}
+
+		Minecraft minecraft = Minecraft.getInstance();
+		minecraft.setScreen(new AlayaCenterScreen(tab));
 	}
 }

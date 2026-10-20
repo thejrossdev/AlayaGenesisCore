@@ -65,6 +65,17 @@ public class ProgressRowComponent implements GuiComponent {
 	}
 
 	@Override
+	public int preferredWidth(Font font) {
+		int width = font.width(this.label);
+
+		if (this.value != null) {
+			width += font.width(this.value) + MIN_GAP;
+		}
+
+		return width;
+	}
+
+	@Override
 	public int preferredHeight(Font font, int width) {
 		return font.lineHeight + TEXT_BAR_GAP + this.bar.preferredHeight(font, width);
 	}

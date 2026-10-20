@@ -118,6 +118,11 @@ public class ButtonComponent implements GuiComponent {
 	}
 
 	@Override
+	public int preferredWidth(Font font) {
+		return this.width;
+	}
+
+	@Override
 	public int preferredHeight(Font font, int width) {
 		return HEIGHT;
 	}

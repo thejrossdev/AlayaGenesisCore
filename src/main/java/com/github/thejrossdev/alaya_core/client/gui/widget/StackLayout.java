@@ -5,6 +5,7 @@ import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,6 +41,13 @@ public class StackLayout {
 	private long startedAt = Util.getMillis();
 	private boolean staggered = true;
 
+	private boolean measured = false;
+	@Nullable
+	private Font measuredFont;
+	private int measuredWidth;
+	private int measuredHeight;
+	private int measuredContentWidth;
+
 	/**
 	 * Creates an empty stack.
 	 *
@@ -57,6 +65,7 @@ public class StackLayout {
 	 */
 	public StackLayout add(@NotNull GuiComponent component) {
 		this.entries.add(new Entry(component, true));
+		this.measured = false;
 		return this;
 	}
 
@@ -67,6 +76,7 @@ public class StackLayout {
 	 */
 	public StackLayout clear() {
 		this.entries.clear();
+		this.measured = false;
 		return this;
 	}
 
@@ -78,6 +88,7 @@ public class StackLayout {
 	 */
 	public StackLayout addImmediate(@NotNull GuiComponent component) {
 		this.entries.add(new Entry(component, false));
+		this.measured = false;
 		return this;
 	}
 
@@ -102,20 +113,65 @@ public class StackLayout {
 	/**
 	 * Measures the total height the stack needs.
 	 *
+	 * <p>The result is cached and only recomputed when the content changes, so a
+	 * screen can ask for it every frame without paying for the measurement again.</p>
+	 *
 	 * @param font the font used for text metrics
 	 * @param width the width available
 	 * @return sum of component heights plus the gaps between them
 	 */
 	public int height(Font font, int width) {
-		if (this.entries.isEmpty()) {
-			return 0;
+		if (!this.measured || this.measuredFont != font || this.measuredWidth != width) {
+			measure(font, width);
 		}
 
+		return this.measuredHeight;
+	}
+
+	/**
+	 * Measures the width the widest component of the stack needs.
+	 *
+	 * <p>Components that stretch report zero, so the result is the width the stack
+	 * needs to look right when nothing inside it is flexible.</p>
+	 *
+	 * @param font the font used for text metrics
+	 * @return the width the content needs, in GUI pixels
+	 */
+	public int width(Font font) {
+		if (!this.measured || this.measuredFont != font) {
+			measure(font, this.measuredFont == font ? this.measuredWidth : 0);
+		}
+
+		return this.measuredContentWidth;
+	}
+
+	/**
+	 * Forgets the cached measurement, so it is taken again on the next question.
+	 */
+	public void invalidate() {
+		this.measured = false;
+	}
+
+	/**
+	 * Takes the measurement of the stack and stores it.
+	 *
+	 * @param font the font used for text metrics
+	 * @param width the width the components are given
+	 */
+	private void measure(Font font, int width) {
 		int total = 0;
+		int widest = 0;
+
 		for (Entry entry : this.entries) {
 			total += entry.component.preferredHeight(font, width);
+			widest = Math.max(widest, entry.component.preferredWidth(font));
 		}
-		return total + this.gap * (this.entries.size() - 1);
+
+		this.measuredFont = font;
+		this.measuredWidth = width;
+		this.measuredHeight = this.entries.isEmpty() ? 0 : total + this.gap * (this.entries.size() - 1);
+		this.measuredContentWidth = widest;
+		this.measured = true;
 	}
 
 	/**

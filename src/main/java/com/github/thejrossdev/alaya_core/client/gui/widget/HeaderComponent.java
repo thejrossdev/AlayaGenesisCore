@@ -84,6 +84,17 @@ public class HeaderComponent implements GuiComponent {
 	}
 
 	@Override
+	public int preferredWidth(Font font) {
+		int width = ICON_SIZE + ICON_GAP + font.width(this.title);
+
+		if (this.status != null) {
+			width += font.width(this.status) + 16;
+		}
+
+		return width;
+	}
+
+	@Override
 	public int preferredHeight(Font font, int width) {
 		return HEIGHT;
 	}

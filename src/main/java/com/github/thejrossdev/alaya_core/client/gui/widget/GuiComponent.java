@@ -20,6 +20,19 @@ import net.minecraft.client.gui.GuiGraphics;
  */
 public interface GuiComponent {
 	/**
+	 * Preferred width of this component, in GUI pixels.
+	 *
+	 * <p>Components that stretch into whatever width they are given return zero; the
+	 * others report the width they need to look right. A panel uses these values to
+	 * measure what it holds, so it can either fill the space it is given or shrink to
+	 * its content.</p>
+	 *
+	 * @param font the font used for text metrics
+	 * @return the width this component needs, or zero when it stretches
+	 */
+	int preferredWidth(Font font);
+
+	/**
 	 * Preferred height of this component, in GUI pixels.
 	 *
 	 * @param font the font used for text metrics

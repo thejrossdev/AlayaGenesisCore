@@ -57,6 +57,11 @@ public class DividerComponent implements GuiComponent {
 	}
 
 	@Override
+	public int preferredWidth(Font font) {
+		return 0;
+	}
+
+	@Override
 	public int preferredHeight(Font font, int width) {
 		return this.height;
 	}

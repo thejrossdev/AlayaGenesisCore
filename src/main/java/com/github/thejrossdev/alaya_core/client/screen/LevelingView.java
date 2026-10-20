@@ -1,41 +1,36 @@
 package com.github.thejrossdev.alaya_core.client.screen;
 
 import com.github.thejrossdev.alaya_core.client.gui.GuiPalette;
-import com.github.thejrossdev.alaya_core.client.gui.GuiTextures;
-import com.github.thejrossdev.alaya_core.client.gui.render.GuiTexture;
 import com.github.thejrossdev.alaya_core.client.gui.widget.ProgressRowComponent;
+import com.github.thejrossdev.alaya_core.client.gui.widget.StackLayout;
 import com.github.thejrossdev.alaya_core.client.gui.widget.StatRowComponent;
 import com.github.thejrossdev.alaya_core.common.constant.TranslateKeys;
 import com.github.thejrossdev.alaya_core.common.features.leveling.LevelXpCache;
-import com.github.thejrossdev.alaya_core.common.menu.StatusContainer;
 import com.github.thejrossdev.alaya_core.common.menu.StatusTab;
 import com.github.thejrossdev.alaya_core.init.ModCapabilities;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Leveling tab: the level rows of the player, filling the whole content column.
+ * The leveling tab: the level of the player, the experience it takes and the progress
+ * towards the next one.
  *
- * <p>The rows are plain widget components added to the inherited stack, so adding a new
- * statistic here is one {@code add} call and no coordinate arithmetic. The player
- * model is not shown on this tab; a screen that wants it turns
- * {@link #showsPlayerModel()} on and the content column gives the space away.</p>
+ * <p>The rows are plain widget components added to the stack, so adding a new
+ * statistic here is one {@code add} call and no coordinate arithmetic.</p>
  *
  * @since 1.0
  */
-public class LevelingScreen extends AlayaContainerScreen<StatusContainer> {
-	public LevelingScreen(StatusContainer container, Inventory playerInventory, Component title) {
-		super(container, playerInventory, title);
-	}
+public class LevelingView implements BaseView {
+	private final StackLayout content = new StackLayout(5);
 
-	@Override
-	protected void addStatusTabs() {
-		addTabButton(StatusTab.INVENTORY, false, 0);
-		addTabButton(StatusTab.LEVELING, true, 1);
+	/**
+	 * Creates the view and fills it with the current values.
+	 */
+	public LevelingView() {
+		this.refresh();
 	}
 
 	@Override
@@ -44,18 +39,28 @@ public class LevelingScreen extends AlayaContainerScreen<StatusContainer> {
 	}
 
 	@Override
-	public @Nullable GuiTexture frameTexture() {
-		return GuiTextures.panelBody();
+	public Component headerTitle() {
+		return StatusTab.LEVELING.displayName();
 	}
 
 	@Override
-	public @Nullable GuiTexture contentTexture() {
-		return GuiTextures.panelSunken();
+	public @Nullable Component headerStatus() {
+		return null;
 	}
 
 	@Override
-	protected void buildContent() {
-		this.contentStack.clear();
+	public StackLayout content() {
+		return this.content;
+	}
+
+	@Override
+	public boolean fitsContent() {
+		return true;
+	}
+
+	@Override
+	public void refresh() {
+		this.content.clear();
 
 		Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft.player == null) {
@@ -66,24 +71,24 @@ public class LevelingScreen extends AlayaContainerScreen<StatusContainer> {
 			int level = cap.getLevel();
 			float progress = progress(cap.getXp(), level);
 
-			this.contentStack.add(new StatRowComponent(
+			this.content.add(new StatRowComponent(
 					Component.translatable(TranslateKeys.STATUS_LEVEL_LABEL),
 					Component.literal(Integer.toString(level)), GuiPalette.ACCENT));
 
 			if (LevelXpCache.isMaxLevel(level)) {
-				this.contentStack.add(new StatRowComponent(
+				this.content.add(new StatRowComponent(
 						Component.translatable(TranslateKeys.STATUS_MAX_LEVEL)));
 				return;
 			}
 
-			this.contentStack.add(new StatRowComponent(
+			this.content.add(new StatRowComponent(
 					Component.translatable(TranslateKeys.STATUS_XP_LABEL),
 					Component.translatable(TranslateKeys.STATUS_XP_VALUE,
 							LevelXpCache.getXpProgress(cap.getXp(), level),
 							LevelXpCache.getXpToNext(level)),
 					GuiPalette.TEXT_PRIMARY));
 
-			this.contentStack.add(new ProgressRowComponent(
+			this.content.add(new ProgressRowComponent(
 					Component.translatable(TranslateKeys.STATUS_PROGRESS_LABEL),
 					Component.literal(Math.round(progress * 100.0F) + "%"),
 					progress));
