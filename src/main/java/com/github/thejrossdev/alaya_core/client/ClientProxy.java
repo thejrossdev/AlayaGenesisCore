@@ -1,8 +1,8 @@
 package com.github.thejrossdev.alaya_core.client;
 
 import com.github.thejrossdev.alaya_core.Alaya_core;
-import com.github.thejrossdev.alaya_core.client.gui.AlayaContainerScreen;
-import com.github.thejrossdev.alaya_core.client.gui.LevelingScreen;
+import com.github.thejrossdev.alaya_core.client.screen.AlayaContainerScreen;
+import com.github.thejrossdev.alaya_core.client.screen.LevelingScreen;
 import com.github.thejrossdev.alaya_core.common.menu.StatusContainer;
 import com.github.thejrossdev.alaya_core.init.ModKeyBindings;
 import com.github.thejrossdev.alaya_core.init.ModMenuTypes;
