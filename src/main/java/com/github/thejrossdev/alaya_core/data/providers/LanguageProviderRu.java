@@ -53,6 +53,11 @@ public class LanguageProviderRu extends LanguageProvider {
         add(TranslateKeys.STATUS_LEVEL, "Уровень: %s");
         add(TranslateKeys.STATUS_XP, "%s / %s ОП");
         add(TranslateKeys.STATUS_MAX_LEVEL, "Максимальный уровень");
+        add(TranslateKeys.STATUS_LEVEL_SHORT, "Ур. %s");
+        add(TranslateKeys.STATUS_LEVEL_LABEL, "Уровень");
+        add(TranslateKeys.STATUS_XP_LABEL, "Опыт");
+        add(TranslateKeys.STATUS_XP_VALUE, "%s / %s");
+        add(TranslateKeys.STATUS_PROGRESS_LABEL, "До следующего уровня");
         add(TranslateKeys.KEY_CATEGORY, "Alaya Core");
         add(TranslateKeys.KEY_OPEN_STATUS, "Открыть экран статуса");
 

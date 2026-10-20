@@ -1,140 +1,229 @@
 package com.github.thejrossdev.alaya_core.client.gui;
 
 import com.github.thejrossdev.alaya_core.client.gui.button.PlayerStatusTabButton;
+import com.github.thejrossdev.alaya_core.client.gui.widget.HeaderComponent;
+import com.github.thejrossdev.alaya_core.client.gui.widget.ProgressRowComponent;
+import com.github.thejrossdev.alaya_core.client.gui.widget.RingComponent;
+import com.github.thejrossdev.alaya_core.client.gui.widget.StackLayout;
+import com.github.thejrossdev.alaya_core.client.gui.widget.StatRowComponent;
+import com.github.thejrossdev.alaya_core.client.gui.render.GuiAnim;
+import com.github.thejrossdev.alaya_core.client.gui.render.GuiRender;
 import com.github.thejrossdev.alaya_core.common.menu.StatusTab;
 import com.github.thejrossdev.alaya_core.init.ModPayloadHandlers;
 import com.github.thejrossdev.alaya_core.network.SwitchStatusTabPacket;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
 
 /**
- * Base screen for the tabbed player status UI, following the TerraFirmaCraft
- * {@code TFCContainerScreen} layout: the vanilla inventory texture is reused as
- * the background and the upper region is covered by a dark info panel.
+ * Base screen for the tabbed player status UI, assembled from widget components.
+ *
+ * <p>The screen itself owns no drawing primitives any more: it positions a
+ * {@link PanelComponent}-style surface, keeps the content stack, and runs the open
+ * animation. Everything visible is a piece that can be reused in another screen.</p>
+ *
+ * @since 1.0
  */
 public abstract class AlayaContainerScreen<C extends AbstractContainerMenu> extends AbstractContainerScreen<C> {
-	protected static final int PANEL_HEIGHT = 166;
-	protected static final int TEXT_X = 88;
-	protected static final int BAR_Y = 40;
-	protected static final int BAR_WIDTH = 76;
-	protected static final int BAR_HEIGHT = 6;
+	/** Panel size in GUI pixels. */
+	protected static final int PANEL_WIDTH = 208;
+	protected static final int PANEL_HEIGHT = 152;
+	protected static final float CORNER_RADIUS = 9.0F;
 
-	private static final ResourceLocation VANILLA_INVENTORY =
-			ResourceLocation.withDefaultNamespace("textures/gui/container/inventory.png");
-	/** Border thickness of the vanilla container texture (black outline + bevel). */
-	private static final int PANEL_BORDER_WIDTH = 3;
-	/** A plain background texel inside {@link #VANILLA_INVENTORY} (0xFFC6C6C6). */
-	private static final int PANEL_TEXEL_U = 4;
-	private static final int PANEL_TEXEL_V = 4;
+	/** Left column holding the player model. */
+	protected static final int MODEL_COLUMN_WIDTH = 74;
+
+	/** Right content column. */
+	protected static final int CONTENT_X = MODEL_COLUMN_WIDTH + 6;
+	protected static final int CONTENT_TOP = 40;
+	protected static final int CONTENT_RIGHT_PADDING = 12;
+
+	private static final int OPEN_DURATION = 220;
+
+	private final long openedAt = Util.getMillis();
+
+	/** Content stack for the right column; subclasses fill it. */
+	protected final StackLayout content = new StackLayout(5);
 
 	protected AlayaContainerScreen(C container, Inventory playerInventory, Component title) {
 		super(container, playerInventory, title);
+		this.imageWidth = PANEL_WIDTH;
+		this.imageHeight = PANEL_HEIGHT;
 	}
 
 	@Override
 	protected void init() {
 		super.init();
+		buildContent();
 		addStatusTabs();
 	}
+
+	/**
+	 * Fills {@link #content} with the pieces for this tab.
+	 *
+	 * <p>Called from {@link #init()} and again whenever values change, so implementations
+	 * must clear the stack first.</p>
+	 */
+	protected abstract void buildContent();
 
 	/** Adds the tab buttons; called after {@link #leftPos}/{@link #topPos} are known. */
 	protected abstract void addStatusTabs();
 
+	/** Icon shown in the panel header. */
+	protected abstract ItemStack headerIcon();
+
+	/** Header title text, defaulting to the screen title. */
+	protected Component headerTitle() {
+		return getTitle();
+	}
+
+	/** Optional right-aligned header status, such as the current level. */
+	protected Component headerStatus() {
+		return null;
+	}
+
 	@Override
 	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
 		renderBackground(graphics);
+		renderFrame(graphics, mouseX, mouseY);
 		super.render(graphics, mouseX, mouseY, partialTick);
 		renderTooltip(graphics, mouseX, mouseY);
 	}
 
+	/**
+	 * Paints shadow, panel body, header and the recessed content surface, scaled and
+	 * faded by the open animation.
+	 *
+	 * @param graphics the draw context
+	 * @param mouseX current mouse X
+	 * @param mouseY current mouse Y
+	 */
+	private void renderFrame(GuiGraphics graphics, int mouseX, int mouseY) {
+		float open = GuiAnim.easeOutQuint(GuiAnim.progress(this.openedAt, OPEN_DURATION));
+		float scale = 0.95F + 0.05F * open;
+		float alpha = Math.min(1.0F, open * 1.7F);
+
+		graphics.pose().pushPose();
+		graphics.pose().translate(leftPos + imageWidth / 2.0F, topPos + imageHeight / 2.0F, 0.0F);
+		graphics.pose().scale(scale, scale, 1.0F);
+		graphics.pose().translate(-(leftPos + imageWidth / 2.0F), -(topPos + imageHeight / 2.0F), 0.0F);
+
+		GuiRender.shadow(graphics, leftPos, topPos, imageWidth, imageHeight,
+				CORNER_RADIUS, 5, 0.55F * alpha);
+		GuiRender.roundedPanelGradient(graphics, leftPos, topPos, imageWidth, imageHeight,
+				CORNER_RADIUS, GuiAnim.fade(GuiPalette.PANEL_TOP, alpha),
+				GuiAnim.fade(GuiPalette.PANEL_BOTTOM, alpha),
+				GuiAnim.fade(GuiPalette.PANEL_BORDER, alpha));
+		GuiRender.topHighlight(graphics, leftPos + 1, topPos + 1, imageWidth - 2,
+				CORNER_RADIUS - 1.0F, GuiAnim.fade(GuiPalette.HIGHLIGHT, alpha));
+
+		graphics.pose().popPose();
+
+		renderHeader(graphics, alpha);
+		renderContentSurface(graphics, alpha);
+		renderModel(graphics, mouseX, mouseY);
+		renderContent(graphics, alpha);
+	}
+
+	/**
+	 * Draws the header component at the top of the panel.
+	 *
+	 * @param graphics the draw context
+	 * @param alpha animation alpha
+	 */
+	private void renderHeader(GuiGraphics graphics, float alpha) {
+		HeaderComponent header = new HeaderComponent(headerTitle(), headerIcon()).status(headerStatus());
+		header.render(graphics, this.font, leftPos + 10, topPos + 3,
+				imageWidth - 20, alpha);
+	}
+
+	/**
+	 * Draws the recessed surface behind the right column.
+	 *
+	 * @param graphics the draw context
+	 * @param alpha animation alpha
+	 */
+	private void renderContentSurface(GuiGraphics graphics, float alpha) {
+		int x = leftPos + CONTENT_X - 5;
+		int y = topPos + CONTENT_TOP - 6;
+		int width = imageWidth - CONTENT_X - CONTENT_RIGHT_PADDING + 10;
+		int height = imageHeight - CONTENT_TOP - 22;
+
+		GuiRender.roundedGradient(graphics, x, y, width, height, 7.0F,
+				GuiAnim.fade(GuiPalette.PANEL_SUNKEN_TOP, alpha),
+				GuiAnim.fade(GuiPalette.PANEL_SUNKEN_BOTTOM, alpha));
+	}
+
+	/**
+	 * Draws the player model in the left column, facing the mouse.
+	 *
+	 * @param graphics the draw context
+	 * @param mouseX current mouse X
+	 * @param mouseY current mouse Y
+	 */
+	private void renderModel(GuiGraphics graphics, int mouseX, int mouseY) {
+		Minecraft minecraft = Minecraft.getInstance();
+		if (minecraft.player == null) {
+			return;
+		}
+
+		int modelX = leftPos + MODEL_COLUMN_WIDTH / 2;
+		int modelY = topPos + 72;
+
+		InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, modelX, modelY, 28,
+				(float) modelX - mouseX, (float) (modelY - 36) - mouseY, minecraft.player);
+	}
+
+	/**
+	 * Paints the right column stack with the open animation applied.
+	 *
+	 * @param graphics the draw context
+	 * @param alpha animation alpha
+	 */
+	protected void renderContent(GuiGraphics graphics, float alpha) {
+		this.content.render(graphics, this.font,
+				leftPos + CONTENT_X, topPos + CONTENT_TOP,
+				contentWidth(), alpha);
+	}
+
 	@Override
 	protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-		graphics.blit(VANILLA_INVENTORY, leftPos, topPos, 0, 0, imageWidth, imageHeight);
-		drawInfoPanel(graphics);
-		renderInfoContent(graphics, mouseX, mouseY);
+		// The frame is painted in renderFrame; nothing vanilla remains.
 	}
 
 	@Override
 	protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-		// The vanilla title label is replaced by the tab content.
-		renderInfoText(graphics);
+		// All text is drawn by the content stack in screen coordinates.
 	}
 
-	/** Graphics such as the player model or progress bars, in absolute screen coordinates. */
-	protected abstract void renderInfoContent(GuiGraphics graphics, int mouseX, int mouseY);
-
-	/** Text in coordinates relative to the panel's top-left corner. */
-	protected abstract void renderInfoText(GuiGraphics graphics);
-
-	protected void drawInfoPanel(GuiGraphics graphics) {
-		// Fill the panel interior with the vanilla container grey sampled from the
-		// inventory texture itself, so the info area keeps Minecraft's native look
-		// while the beveled border from the full texture blit stays visible.
-		int border = PANEL_BORDER_WIDTH;
-		graphics.blit(VANILLA_INVENTORY,
-				leftPos + border, topPos + border,
-				imageWidth - border * 2, PANEL_HEIGHT - border * 2,
-				PANEL_TEXEL_U, PANEL_TEXEL_V, 1, 1, 256, 256);
-	}
-
-	protected void drawPlayerModel(GuiGraphics graphics, int mouseX, int mouseY) {
-		if (minecraft != null && minecraft.player != null) {
-			InventoryScreen.renderEntityInInventoryFollowsMouse(
-					graphics,
-					leftPos + 44, topPos + 76, 30,
-					(float) (leftPos + 44) - mouseX,
-					(float) (topPos + 76 - 40) - mouseY,
-					minecraft.player);
-		}
-	}
-
-	/** Draws text wrapped to the content column, keeping it inside the panel bounds. */
-	protected void drawWrappedText(GuiGraphics graphics, Component text, int x, int y, int maxWidth, int color) {
-		for (FormattedCharSequence line : font.split(text, maxWidth)) {
-			graphics.drawString(font, line, x, y, color, false);
-			y += font.lineHeight;
-		}
-	}
-
-	/** Draws text centered across the panel width, wrapping if needed. */
-	protected void drawCenteredText(GuiGraphics graphics, Component text, int y, int color) {
-		for (FormattedCharSequence line : font.split(text, imageWidth - 16)) {
-			graphics.drawString(font, line, (imageWidth - font.width(line)) / 2, y, color, false);
-			y += font.lineHeight;
-		}
-	}
-
-	/** Usable width of the right-hand content column. */
+	/** Usable width of the content column. */
 	protected int contentWidth() {
-		return imageWidth - TEXT_X - 6;
+		return imageWidth - CONTENT_X - CONTENT_RIGHT_PADDING;
 	}
 
-	protected void drawProgressBar(GuiGraphics graphics, int x, int y, int width, int height, float progress) {
-		graphics.fill(x, y, x + width, y + height, GuiPalette.BAR_BG);
-		int filled = Math.round(width * Mth.clamp(progress, 0.0F, 1.0F));
-		if (filled > 0) {
-			graphics.fill(x, y, x + filled, y + height, GuiPalette.ACCENT);
-		}
-		graphics.fill(x, y, x + width, y + 1, GuiPalette.BAR_BORDER);
-		graphics.fill(x, y + height - 1, x + width, y + height, GuiPalette.BAR_BORDER);
-		graphics.fill(x, y, x + 1, y + height, GuiPalette.BAR_BORDER);
-		graphics.fill(x + width - 1, y, x + width, y + height, GuiPalette.BAR_BORDER);
-	}
-
-	/** Creates a tab button at the standard right-hand tab column. */
+	/**
+	 * Creates a tab button at the standard right-hand tab column.
+	 *
+	 * @param tab the tab this button switches to
+	 * @param selected whether this tab is the open one
+	 * @param index zero-based position in the column
+	 */
 	protected void addTabButton(StatusTab tab, boolean selected, int index) {
-		addRenderableWidget(new PlayerStatusTabButton(tab, selected, imageWidth, 4 + index * 22,
+		addRenderableWidget(new PlayerStatusTabButton(tab, selected, imageWidth + 2, 6 + index * 26,
 				() -> leftPos, () -> topPos, button -> switchTo(tab)));
 	}
 
+	/**
+	 * Switches to another tab, restoring the vanilla inventory when needed.
+	 *
+	 * @param tab the destination tab
+	 */
 	protected void switchTo(StatusTab tab) {
 		if (tab == StatusTab.INVENTORY) {
 			Minecraft minecraft = Minecraft.getInstance();
@@ -144,5 +233,24 @@ public abstract class AlayaContainerScreen<C extends AbstractContainerMenu> exte
 			}
 		}
 		ModPayloadHandlers.INSTANCE.sendToServer(new SwitchStatusTabPacket(tab));
+	}
+
+	/**
+	 * Eased open progress, for screens that animate their own decorations.
+	 *
+	 * @return progress in {@code [0, 1]}
+	 */
+	protected float openAlpha() {
+		return GuiAnim.easeOutQuint(GuiAnim.progress(this.openedAt, OPEN_DURATION));
+	}
+
+	/**
+	 * Applies the open animation alpha to a colour.
+	 *
+	 * @param color the source colour
+	 * @return the colour faded by the current open progress
+	 */
+	protected int animated(int color) {
+		return GuiAnim.fade(color, openAlpha());
 	}
 }

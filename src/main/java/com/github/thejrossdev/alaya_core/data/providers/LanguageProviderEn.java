@@ -51,6 +51,11 @@ public class LanguageProviderEn extends LanguageProvider {
         add(TranslateKeys.STATUS_LEVEL, "Level: %s");
         add(TranslateKeys.STATUS_XP, "%s / %s XP");
         add(TranslateKeys.STATUS_MAX_LEVEL, "Max Level");
+        add(TranslateKeys.STATUS_LEVEL_SHORT, "Lv %s");
+        add(TranslateKeys.STATUS_LEVEL_LABEL, "Level");
+        add(TranslateKeys.STATUS_XP_LABEL, "Experience");
+        add(TranslateKeys.STATUS_XP_VALUE, "%s / %s");
+        add(TranslateKeys.STATUS_PROGRESS_LABEL, "Progress to next level");
         add(TranslateKeys.KEY_CATEGORY, "Alaya Core");
         add(TranslateKeys.KEY_OPEN_STATUS, "Open Status Screen");
 
@@ -59,8 +64,7 @@ public class LanguageProviderEn extends LanguageProvider {
         add(TranslateKeys.CURSE_LIFTED_BY_KILL, "§aThe witch is dead and her curse is broken.");
         add(TranslateKeys.CURSE_LIFTED_BY_POTION, "§aThe curse has been lifted.");
         add(TranslateKeys.CURSE_ALREADY_CURSED, "§7You are already cursed.");
-        add(TranslateKeys.CURSE_COMMAND_APPLIED, "§5Curse applied to %s.");
-        add(TranslateKeys.CURSE_COMMAND_CLEARED, "§aCurse lifted from %s.");
+        add(TranslateKeys.CURSE_COMMAND_APPLIED, "§5Curse applied to %s.");        add(TranslateKeys.CURSE_COMMAND_CLEARED, "§aCurse lifted from %s.");
         add(TranslateKeys.CURSE_COMMAND_TARGET_MISSING, "§cPlayer not found.");
 
         // Effects and potions

@@ -44,6 +44,11 @@ public class TranslateKeys {
     STATUS_LEVEL = translateModKey("status", "level"),
             STATUS_XP = translateModKey("status", "xp"),
             STATUS_MAX_LEVEL = translateModKey("status", "max_level"),
+            STATUS_LEVEL_SHORT = translateModKey("status", "level_short"),
+            STATUS_LEVEL_LABEL = translateModKey("status", "level_label"),
+            STATUS_XP_LABEL = translateModKey("status", "xp_label"),
+            STATUS_XP_VALUE = translateModKey("status", "xp_value"),
+            STATUS_PROGRESS_LABEL = translateModKey("status", "progress_label"),
 
     // Keybinds
     KEY_CATEGORY = "key.categories." + Alaya_core.MODID,
