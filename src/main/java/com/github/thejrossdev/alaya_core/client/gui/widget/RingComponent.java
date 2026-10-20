@@ -3,6 +3,7 @@ package com.github.thejrossdev.alaya_core.client.gui.widget;
 import com.github.thejrossdev.alaya_core.client.gui.GuiPalette;
 import com.github.thejrossdev.alaya_core.client.gui.render.GuiAnim;
 import com.github.thejrossdev.alaya_core.client.gui.render.GuiRender;
+import com.github.thejrossdev.alaya_core.client.gui.render.GuiTexture;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -14,6 +15,9 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p>Used where a single value deserves prominence, such as the level progress in the
  * reference layout. The arc eases towards its target, so a value change animates.</p>
+ *
+ * <p>The arc itself is drawn procedurally, because its shape is a curve; a texture
+ * can be laid behind the ring to frame it.</p>
  *
  * @since 1.0
  */
@@ -27,6 +31,8 @@ public class RingComponent implements GuiComponent {
 	private Component caption;
 	private int trackColor = GuiPalette.TRACK;
 	private int fillColor = GuiPalette.ACCENT;
+	@Nullable
+	private GuiTexture background;
 
 	/**
 	 * Creates a ring.
@@ -64,6 +70,20 @@ public class RingComponent implements GuiComponent {
 	}
 
 	/**
+	 * Paints a texture behind the ring, framing it.
+	 *
+	 * <p>The texture covers the square the ring is drawn in, so a nine-sliced texture
+	 * keeps its corners whatever the radius is.</p>
+	 *
+	 * @param background the background texture, or {@code null} for none
+	 * @return this component, for chaining
+	 */
+	public RingComponent background(@Nullable GuiTexture background) {
+		this.background = background;
+		return this;
+	}
+
+	/**
 	 * Sets the target ratio.
 	 *
 	 * @param progress ratio in {@code [0, 1]}
@@ -81,6 +101,12 @@ public class RingComponent implements GuiComponent {
 	public void render(GuiGraphics graphics, Font font, int x, int y, int width, float alpha) {
 		int centerX = x + width / 2;
 		int centerY = y + Math.round(this.radius);
+		int diameter = Math.round(this.radius * 2.0F);
+
+		if (this.background != null) {
+			this.background.render(graphics, x, y, diameter, diameter,
+					GuiAnim.fade(GuiPalette.PANEL_TOP, alpha));
+		}
 
 		float shown = this.displayed.update();
 

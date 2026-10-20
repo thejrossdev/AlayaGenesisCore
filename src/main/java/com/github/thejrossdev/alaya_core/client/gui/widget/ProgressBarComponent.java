@@ -3,10 +3,12 @@ package com.github.thejrossdev.alaya_core.client.gui.widget;
 import com.github.thejrossdev.alaya_core.client.gui.GuiPalette;
 import com.github.thejrossdev.alaya_core.client.gui.render.GuiAnim;
 import com.github.thejrossdev.alaya_core.client.gui.render.GuiRender;
+import com.github.thejrossdev.alaya_core.client.gui.render.GuiTexture;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Standalone progress bar that animates towards its value.
@@ -17,6 +19,10 @@ import org.jetbrains.annotations.NotNull;
  *
  * <p>Use it directly for a bare bar, or wrap it in {@link ProgressRowComponent} when a
  * label and a percentage are wanted above it.</p>
+ *
+ * <p>Track and fill can be painted from textures instead of flat colours. A textured
+ * fill replaces the rounded end caps, so a texture that should keep them has to carry
+ * its own shape in its alpha channel.</p>
  *
  * @since 1.0
  */
@@ -30,6 +36,10 @@ public class ProgressBarComponent implements GuiComponent {
 	private final int height;
 	private int trackColor = GuiPalette.TRACK;
 	private int fillColor = GuiPalette.ACCENT;
+	@Nullable
+	private GuiTexture trackTexture;
+	@Nullable
+	private GuiTexture fillTexture;
 
 	/**
 	 * Creates a bar with the default height.
@@ -61,6 +71,31 @@ public class ProgressBarComponent implements GuiComponent {
 	}
 
 	/**
+	 * Paints the empty part of the bar from a texture instead of a flat colour.
+	 *
+	 * @param trackTexture the track texture, or {@code null} for a flat colour
+	 * @return this component, for chaining
+	 */
+	public ProgressBarComponent trackTexture(@Nullable GuiTexture trackTexture) {
+		this.trackTexture = trackTexture;
+		return this;
+	}
+
+	/**
+	 * Paints the filled part of the bar from a texture instead of a flat colour.
+	 *
+	 * <p>The texture covers the filled area, so it must carry the rounded end caps in
+	 * its alpha channel to keep the shape of the bar.</p>
+	 *
+	 * @param fillTexture the fill texture, or {@code null} for a flat colour
+	 * @return this component, for chaining
+	 */
+	public ProgressBarComponent fillTexture(@Nullable GuiTexture fillTexture) {
+		this.fillTexture = fillTexture;
+		return this;
+	}
+
+	/**
 	 * Sets the target fill ratio.
 	 *
 	 * @param progress ratio in {@code [0, 1]}
@@ -87,7 +122,31 @@ public class ProgressBarComponent implements GuiComponent {
 	public void render(GuiGraphics graphics, Font font, int x, int y, int width, float alpha) {
 		float shown = this.displayed.update();
 
-		GuiRender.progressBar(graphics, x, y, width, this.height, shown,
-				GuiAnim.fade(this.trackColor, alpha), GuiAnim.fade(this.fillColor, alpha));
+		int track = GuiAnim.fade(this.trackColor, alpha);
+		int fill = GuiAnim.fade(this.fillColor, alpha);
+
+		if (this.trackTexture == null && this.fillTexture == null) {
+			GuiRender.progressBar(graphics, x, y, width, this.height, shown, track, fill);
+			return;
+		}
+
+		if (this.trackTexture == null) {
+			GuiRender.roundedFill(graphics, x, y, width, this.height, this.height / 2.0F, track);
+		} else {
+			this.trackTexture.render(graphics, x, y, width, this.height, track);
+		}
+
+		int fillWidth = Math.round(width * Mth.clamp(shown, 0.0F, 1.0F));
+
+		if (fillWidth <= 0) {
+			return;
+		}
+
+		if (this.fillTexture == null) {
+			GuiRender.roundedFill(graphics, x, y, fillWidth, this.height,
+					Math.min(this.height / 2.0F, fillWidth / 2.0F), fill);
+		} else {
+			this.fillTexture.render(graphics, x, y, fillWidth, this.height, fill);
+		}
 	}
 }

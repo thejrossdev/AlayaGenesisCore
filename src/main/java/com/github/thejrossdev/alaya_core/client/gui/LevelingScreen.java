@@ -1,6 +1,7 @@
 package com.github.thejrossdev.alaya_core.client.gui;
 
 import com.github.thejrossdev.alaya_core.client.gui.render.GuiAnim;
+import com.github.thejrossdev.alaya_core.client.gui.render.GuiTexture;
 import com.github.thejrossdev.alaya_core.client.gui.widget.ProgressRowComponent;
 import com.github.thejrossdev.alaya_core.client.gui.widget.RingComponent;
 import com.github.thejrossdev.alaya_core.client.gui.widget.StatRowComponent;
@@ -15,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Leveling tab: player model and a progress ring on the left, level rows on the right.
@@ -50,6 +52,16 @@ public class LevelingScreen extends AlayaContainerScreen<StatusContainer> {
 	@Override
 	protected Component headerStatus() {
 		return Component.translatable(TranslateKeys.STATUS_LEVEL_SHORT, currentLevel());
+	}
+
+	@Override
+	protected @Nullable GuiTexture frameTexture() {
+		return GuiTextures.panelBody();
+	}
+
+	@Override
+	protected @Nullable GuiTexture contentTexture() {
+		return GuiTextures.panelSunken();
 	}
 
 	@Override

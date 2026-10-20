@@ -3,6 +3,7 @@ package com.github.thejrossdev.alaya_core.client.gui.widget;
 import com.github.thejrossdev.alaya_core.client.gui.GuiPalette;
 import com.github.thejrossdev.alaya_core.client.gui.render.GuiAnim;
 import com.github.thejrossdev.alaya_core.client.gui.render.GuiRender;
+import com.github.thejrossdev.alaya_core.client.gui.render.GuiTexture;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -17,6 +18,9 @@ import org.jetbrains.annotations.Nullable;
  * label is truncated to the space the value leaves, which keeps long translations from
  * colliding with the number.</p>
  *
+ * <p>The row can be laid over a texture, which is how a highlighted or hovered row
+ * gets its own background.</p>
+ *
  * @since 1.0
  */
 public class StatRowComponent implements GuiComponent {
@@ -26,6 +30,8 @@ public class StatRowComponent implements GuiComponent {
 	@Nullable
 	private final Component value;
 	private final int valueColor;
+	@Nullable
+	private GuiTexture background;
 
 	/**
 	 * Creates a row showing only a label.
@@ -49,6 +55,17 @@ public class StatRowComponent implements GuiComponent {
 		this.valueColor = valueColor;
 	}
 
+	/**
+	 * Paints the row over a texture instead of leaving it on the panel background.
+	 *
+	 * @param background the row texture, or {@code null} for none
+	 * @return this component, for chaining
+	 */
+	public StatRowComponent background(@Nullable GuiTexture background) {
+		this.background = background;
+		return this;
+	}
+
 	@Override
 	public int preferredHeight(Font font, int width) {
 		return font.lineHeight;
@@ -56,6 +73,11 @@ public class StatRowComponent implements GuiComponent {
 
 	@Override
 	public void render(GuiGraphics graphics, Font font, int x, int y, int width, float alpha) {
+		if (this.background != null) {
+			this.background.render(graphics, x, y, width, font.lineHeight,
+					GuiAnim.fade(GuiPalette.PANEL_TOP, alpha));
+		}
+
 		int valueWidth = this.value == null ? 0 : font.width(this.value) + MIN_GAP;
 		int labelSpace = Math.max(0, width - valueWidth);
 		String fitted = font.plainSubstrByWidth(this.label.getString(), labelSpace);

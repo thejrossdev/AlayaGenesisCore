@@ -3,15 +3,18 @@ package com.github.thejrossdev.alaya_core.client.gui.widget;
 import com.github.thejrossdev.alaya_core.client.gui.GuiPalette;
 import com.github.thejrossdev.alaya_core.client.gui.render.GuiAnim;
 import com.github.thejrossdev.alaya_core.client.gui.render.GuiRender;
+import com.github.thejrossdev.alaya_core.client.gui.render.GuiTexture;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * One-pixel horizontal rule, optionally with a caption.
  *
  * <p>Exists as a component so a stack can be told to separate two blocks without the
- * screen knowing any coordinates.</p>
+ * screen knowing any coordinates. The rule can be painted from a texture instead of a
+ * flat colour, which is how a divider gets a soft edge or a pattern.</p>
  *
  * @since 1.0
  */
@@ -21,6 +24,8 @@ public class DividerComponent implements GuiComponent {
 
 	private final int color;
 	private final int height;
+	@Nullable
+	private GuiTexture texture;
 
 	/**
 	 * Creates a divider using the default structural colour.
@@ -40,6 +45,17 @@ public class DividerComponent implements GuiComponent {
 		this.height = Math.max(1, height);
 	}
 
+	/**
+	 * Paints the rule from a texture instead of a flat colour.
+	 *
+	 * @param texture the texture, or {@code null} for a flat colour
+	 * @return this component, for chaining
+	 */
+	public DividerComponent texture(@Nullable GuiTexture texture) {
+		this.texture = texture;
+		return this;
+	}
+
 	@Override
 	public int preferredHeight(Font font, int width) {
 		return this.height;
@@ -48,7 +64,13 @@ public class DividerComponent implements GuiComponent {
 	@Override
 	public void render(GuiGraphics graphics, Font font, int x, int y, int width, float alpha) {
 		int lineY = y + (this.height - 1) / 2;
-		GuiRender.divider(graphics, x, lineY, width, GuiAnim.fade(this.color, alpha));
+		int color = GuiAnim.fade(this.color, alpha);
+
+		if (this.texture == null) {
+			GuiRender.divider(graphics, x, lineY, width, color);
+		} else {
+			this.texture.render(graphics, x, lineY, width, 1, color);
+		}
 	}
 
 	/**

@@ -1,13 +1,14 @@
 package com.github.thejrossdev.alaya_core.client.gui;
 
 import com.github.thejrossdev.alaya_core.client.gui.button.PlayerStatusTabButton;
+import com.github.thejrossdev.alaya_core.client.gui.render.GuiTexture;
 import com.github.thejrossdev.alaya_core.client.gui.widget.HeaderComponent;
+import com.github.thejrossdev.alaya_core.client.gui.widget.PanelComponent;
 import com.github.thejrossdev.alaya_core.client.gui.widget.ProgressRowComponent;
 import com.github.thejrossdev.alaya_core.client.gui.widget.RingComponent;
 import com.github.thejrossdev.alaya_core.client.gui.widget.StackLayout;
 import com.github.thejrossdev.alaya_core.client.gui.widget.StatRowComponent;
 import com.github.thejrossdev.alaya_core.client.gui.render.GuiAnim;
-import com.github.thejrossdev.alaya_core.client.gui.render.GuiRender;
 import com.github.thejrossdev.alaya_core.common.menu.StatusTab;
 import com.github.thejrossdev.alaya_core.init.ModPayloadHandlers;
 import com.github.thejrossdev.alaya_core.network.SwitchStatusTabPacket;
@@ -20,6 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Base screen for the tabbed player status UI, assembled from widget components.
@@ -50,6 +52,11 @@ public abstract class AlayaContainerScreen<C extends AbstractContainerMenu> exte
 
 	/** Content stack for the right column; subclasses fill it. */
 	protected final StackLayout content = new StackLayout(5);
+
+	/** The frame the whole screen is drawn into. */
+	private final PanelComponent frame = new PanelComponent(new StackLayout(0))
+			.radius(CORNER_RADIUS)
+			.shadow(5, 0.55F);
 
 	protected AlayaContainerScreen(C container, Inventory playerInventory, Component title) {
 		super(container, playerInventory, title);
@@ -88,6 +95,28 @@ public abstract class AlayaContainerScreen<C extends AbstractContainerMenu> exte
 		return null;
 	}
 
+	/**
+	 * Texture painted as the panel frame, or {@code null} for the flat gradient.
+	 *
+	 * <p>Subclasses can return a nine-sliced texture here to give the frame a
+	 * material instead of a flat gradient.</p>
+	 *
+	 * @return the frame texture, or {@code null}
+	 */
+	protected @Nullable GuiTexture frameTexture() {
+		return null;
+	}
+
+	/**
+	 * Texture painted as the recessed content surface, or {@code null} for the
+	 * flat gradient.
+	 *
+	 * @return the content texture, or {@code null}
+	 */
+	protected @Nullable GuiTexture contentTexture() {
+		return null;
+	}
+
 	@Override
 	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
 		renderBackground(graphics);
@@ -114,14 +143,8 @@ public abstract class AlayaContainerScreen<C extends AbstractContainerMenu> exte
 		graphics.pose().scale(scale, scale, 1.0F);
 		graphics.pose().translate(-(leftPos + imageWidth / 2.0F), -(topPos + imageHeight / 2.0F), 0.0F);
 
-		GuiRender.shadow(graphics, leftPos, topPos, imageWidth, imageHeight,
-				CORNER_RADIUS, 5, 0.55F * alpha);
-		GuiRender.roundedPanelGradient(graphics, leftPos, topPos, imageWidth, imageHeight,
-				CORNER_RADIUS, GuiAnim.fade(GuiPalette.PANEL_TOP, alpha),
-				GuiAnim.fade(GuiPalette.PANEL_BOTTOM, alpha),
-				GuiAnim.fade(GuiPalette.PANEL_BORDER, alpha));
-		GuiRender.topHighlight(graphics, leftPos + 1, topPos + 1, imageWidth - 2,
-				CORNER_RADIUS - 1.0F, GuiAnim.fade(GuiPalette.HIGHLIGHT, alpha));
+		this.frame.background(frameTexture())
+				.render(graphics, this.font, leftPos, topPos, imageWidth, imageHeight, alpha);
 
 		graphics.pose().popPose();
 
@@ -155,9 +178,7 @@ public abstract class AlayaContainerScreen<C extends AbstractContainerMenu> exte
 		int width = imageWidth - CONTENT_X - CONTENT_RIGHT_PADDING + 10;
 		int height = imageHeight - CONTENT_TOP - 22;
 
-		GuiRender.roundedGradient(graphics, x, y, width, height, 7.0F,
-				GuiAnim.fade(GuiPalette.PANEL_SUNKEN_TOP, alpha),
-				GuiAnim.fade(GuiPalette.PANEL_SUNKEN_BOTTOM, alpha));
+		PanelComponent.renderSunken(graphics, x, y, width, height, alpha, contentTexture());
 	}
 
 	/**

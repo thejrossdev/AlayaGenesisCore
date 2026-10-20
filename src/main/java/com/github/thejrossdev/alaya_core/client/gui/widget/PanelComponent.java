@@ -3,9 +3,11 @@ package com.github.thejrossdev.alaya_core.client.gui.widget;
 import com.github.thejrossdev.alaya_core.client.gui.GuiPalette;
 import com.github.thejrossdev.alaya_core.client.gui.render.GuiAnim;
 import com.github.thejrossdev.alaya_core.client.gui.render.GuiRender;
+import com.github.thejrossdev.alaya_core.client.gui.render.GuiTexture;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Dark glass container: drop shadow, gradient body, outline, bevelled top edge and an
@@ -15,6 +17,10 @@ import org.jetbrains.annotations.NotNull;
  * origin; it reports the size it needs so a screen can centre it. Padding and corner
  * radius are adjustable, which is what lets the same frame serve a small popup and the
  * main status panel.</p>
+ *
+ * <p>The body can be painted from a texture instead of the built-in gradient. The
+ * outline is always drawn, so a textured body keeps the same silhouette as a flat
+ * one.</p>
  *
  * <pre>{@code
  * PanelComponent panel = new PanelComponent(new StackLayout(6)
@@ -37,6 +43,9 @@ public class PanelComponent {
 	private float radius = 9.0F;
 	private int shadowLayers = 5;
 	private float shadowOpacity = 0.55F;
+	@Nullable
+	private GuiTexture background;
+	private int borderColor = GuiPalette.PANEL_BORDER;
 
 	/**
 	 * Creates a panel around a content stack.
@@ -79,6 +88,32 @@ public class PanelComponent {
 	public PanelComponent shadow(int layers, float opacity) {
 		this.shadowLayers = Math.max(0, layers);
 		this.shadowOpacity = opacity;
+		return this;
+	}
+
+	/**
+	 * Paints the panel body from a texture instead of the built-in gradient.
+	 *
+	 * <p>The texture covers the whole frame and is tinted with the panel colour, so a
+	 * greyscale asset can be reused for any palette. A nine-sliced texture keeps its
+	 * corners at any size. The outline is still drawn on top of it.</p>
+	 *
+	 * @param background the body texture, or {@code null} for the gradient
+	 * @return this panel, for chaining
+	 */
+	public PanelComponent background(@Nullable GuiTexture background) {
+		this.background = background;
+		return this;
+	}
+
+	/**
+	 * Sets the colour of the one-pixel outline.
+	 *
+	 * @param color outline colour; a fully transparent colour hides the outline
+	 * @return this panel, for chaining
+	 */
+	public PanelComponent border(int color) {
+		this.borderColor = color;
 		return this;
 	}
 
@@ -131,10 +166,20 @@ public class PanelComponent {
 					this.shadowOpacity * alpha);
 		}
 
-		GuiRender.roundedPanelGradient(graphics, x, y, width, height, this.radius,
-				GuiAnim.fade(GuiPalette.PANEL_TOP, alpha),
-				GuiAnim.fade(GuiPalette.PANEL_BOTTOM, alpha),
-				GuiAnim.fade(GuiPalette.PANEL_BORDER, alpha));
+		if (this.background != null) {
+			this.background.render(graphics, x, y, width, height,
+					GuiAnim.fade(GuiPalette.PANEL_TOP, alpha));
+		} else {
+			GuiRender.roundedGradient(graphics, x + 1, y + 1, width - 2, height - 2,
+					Math.max(0.0F, this.radius - 1.0F),
+					GuiAnim.fade(GuiPalette.PANEL_TOP, alpha),
+					GuiAnim.fade(GuiPalette.PANEL_BOTTOM, alpha));
+		}
+
+		int outline = GuiAnim.fade(this.borderColor, alpha);
+		if ((outline >>> 24) != 0) {
+			GuiRender.roundedStroke(graphics, x, y, width, height, this.radius, 1.0F, outline);
+		}
 
 		GuiRender.topHighlight(graphics, x + 1, y + 1, width - 2,
 				Math.max(0.0F, this.radius - 1.0F), GuiAnim.fade(GuiPalette.HIGHLIGHT, alpha));
@@ -155,9 +200,32 @@ public class PanelComponent {
 	 */
 	public static void renderSunken(GuiGraphics graphics, int x, int y, int width, int height,
 									float alpha) {
-		GuiRender.roundedPanelGradient(graphics, x, y, width, height, 7.0F,
-				GuiAnim.fade(GuiPalette.PANEL_SUNKEN_TOP, alpha),
-				GuiAnim.fade(GuiPalette.PANEL_SUNKEN_BOTTOM, alpha),
-				GuiAnim.fade(GuiPalette.DIVIDER, alpha));
+		renderSunken(graphics, x, y, width, height, alpha, null);
+	}
+
+	/**
+	 * Paints a recessed inner surface, optionally from a texture.
+	 *
+	 * <p>The texture replaces the sunken gradient, so a nine-sliced texture keeps the
+	 * soft corners of the recess whatever the texture looks like.</p>
+	 *
+	 * @param graphics the draw context
+	 * @param x left edge
+	 * @param y top edge
+	 * @param width surface width
+	 * @param height surface height
+	 * @param alpha animation alpha in {@code [0, 1]}
+	 * @param background texture painted as the recess, or {@code null} for the gradient
+	 */
+	public static void renderSunken(GuiGraphics graphics, int x, int y, int width, int height,
+									float alpha, @Nullable GuiTexture background) {
+		if (background == null) {
+			GuiRender.roundedGradient(graphics, x, y, width, height, 7.0F,
+					GuiAnim.fade(GuiPalette.PANEL_SUNKEN_TOP, alpha),
+					GuiAnim.fade(GuiPalette.PANEL_SUNKEN_BOTTOM, alpha));
+		} else {
+			background.render(graphics, x, y, width, height,
+					GuiAnim.fade(GuiPalette.PANEL_SUNKEN_TOP, alpha));
+		}
 	}
 }

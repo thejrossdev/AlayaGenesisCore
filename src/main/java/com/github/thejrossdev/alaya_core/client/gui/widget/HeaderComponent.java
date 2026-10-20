@@ -1,8 +1,10 @@
 package com.github.thejrossdev.alaya_core.client.gui.widget;
 
 import com.github.thejrossdev.alaya_core.client.gui.GuiPalette;
+import com.github.thejrossdev.alaya_core.client.gui.GuiTextures;
 import com.github.thejrossdev.alaya_core.client.gui.render.GuiAnim;
 import com.github.thejrossdev.alaya_core.client.gui.render.GuiRender;
+import com.github.thejrossdev.alaya_core.client.gui.render.GuiTexture;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -15,7 +17,8 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p>Drop-in replacement for the header band that used to live inside the screen base
  * class, now independent of any screen so it can head a panel, a popup or a tooltip
- * body.</p>
+ * body. The band behind the title can be painted from a texture instead of a flat
+ * colour.</p>
  *
  * @since 1.0
  */
@@ -28,9 +31,13 @@ public class HeaderComponent implements GuiComponent {
 
 	private final Component title;
 	private final ItemStack icon;
+	private final DividerComponent rule = new DividerComponent(GuiPalette.DIVIDER_STRONG, 1)
+			.texture(GuiTextures.divider());
 	@Nullable
 	private Component status;
 	private boolean underline = true;
+	@Nullable
+	private GuiTexture background;
 
 	/**
 	 * Creates a header.
@@ -65,6 +72,17 @@ public class HeaderComponent implements GuiComponent {
 		return this;
 	}
 
+	/**
+	 * Paints the band behind the title from a texture instead of a flat colour.
+	 *
+	 * @param background the band texture, or {@code null} for none
+	 * @return this component, for chaining
+	 */
+	public HeaderComponent background(@Nullable GuiTexture background) {
+		this.background = background;
+		return this;
+	}
+
 	@Override
 	public int preferredHeight(Font font, int width) {
 		return HEIGHT;
@@ -72,6 +90,11 @@ public class HeaderComponent implements GuiComponent {
 
 	@Override
 	public void render(GuiGraphics graphics, Font font, int x, int y, int width, float alpha) {
+		if (this.background != null) {
+			this.background.render(graphics, x, y, width, HEIGHT,
+					GuiAnim.fade(GuiPalette.PANEL_TOP, alpha));
+		}
+
 		int iconY = y + (HEIGHT - ICON_SIZE) / 2;
 		graphics.renderItem(this.icon, x, iconY);
 
@@ -87,8 +110,7 @@ public class HeaderComponent implements GuiComponent {
 		}
 
 		if (this.underline) {
-			GuiRender.divider(graphics, x, y + HEIGHT, width,
-					GuiAnim.fade(GuiPalette.DIVIDER_STRONG, alpha));
+			this.rule.render(graphics, font, x, y + HEIGHT, width, alpha);
 		}
 	}
 }

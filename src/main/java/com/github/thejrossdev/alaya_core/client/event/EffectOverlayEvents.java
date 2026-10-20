@@ -1,7 +1,7 @@
 package com.github.thejrossdev.alaya_core.client.event;
 
 import com.github.thejrossdev.alaya_core.Alaya_core;
-import com.github.thejrossdev.alaya_core.client.gui.button.PlayerStatusTabButton;
+import com.github.thejrossdev.alaya_core.client.gui.widget.ButtonComponent;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ScreenEvent;
@@ -14,7 +14,7 @@ import net.minecraftforge.fml.common.Mod;
  * <p>Vanilla draws the effect stack of the inventory at
  * {@code leftPos + imageWidth + 2}, which is exactly the column our tab buttons
  * occupy: they are placed at {@code leftPos + imageWidth} with a width of
- * {@link PlayerStatusTabButton#WIDTH}. Forge exposes this placement through
+ * {@link ButtonComponent#WIDTH}. Forge exposes this placement through
  * {@link ScreenEvent.RenderInventoryMobEffects}, so the stack can be pushed to the
  * right of the tab column without reimplementing the wheel.</p>
  *
@@ -61,7 +61,7 @@ public final class EffectOverlayEvents {
 			return;
 		}
 
-		int desired = PlayerStatusTabButton.WIDTH + GAP;
+		int desired = ButtonComponent.WIDTH + GAP;
 		int stackWidth = event.isCompact() ? COMPACT_STACK_WIDTH : FULL_STACK_WIDTH;
 		int freeSpace = event.getAvailableSpace() - stackWidth;
 
