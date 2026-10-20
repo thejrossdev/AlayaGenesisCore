@@ -1,4 +1,4 @@
-package com.github.thejrossdev.alaya_core.client.gui.button;
+package com.github.thejrossdev.alaya_core.client.gui;
 
 import com.github.thejrossdev.alaya_core.client.gui.render.GuiTexture;
 import com.github.thejrossdev.alaya_core.client.gui.widget.ButtonComponent;
@@ -23,7 +23,12 @@ import java.util.function.IntSupplier;
  *
  * @since 1.0
  */
-public class PlayerStatusTabButton extends Button {
+public class ScreenTabs extends Button {
+	/** Horizontal gap between the edge of the panel and the tab column. */
+	public static final int COLUMN_GAP = 2;
+	/** Vertical distance between two tab buttons. */
+	public static final int ROW_STEP = ButtonComponent.HEIGHT + 2;
+
 	private final boolean selected;
 	private final IntSupplier guiLeft;
 	private final IntSupplier guiTop;
@@ -42,8 +47,8 @@ public class PlayerStatusTabButton extends Button {
 	 * @param guiTop supplies the top edge of the owning screen
 	 * @param onPress called when the button is clicked
 	 */
-	public PlayerStatusTabButton(StatusTab tab, boolean selected, int offsetX, int offsetY,
-			IntSupplier guiLeft, IntSupplier guiTop, OnPress onPress) {
+	public ScreenTabs(StatusTab tab, boolean selected, int offsetX, int offsetY,
+					  IntSupplier guiLeft, IntSupplier guiTop, OnPress onPress) {
 		super(guiLeft.getAsInt() + offsetX, guiTop.getAsInt() + offsetY, ButtonComponent.WIDTH,
 				ButtonComponent.HEIGHT, tab.displayName(), onPress, DEFAULT_NARRATION);
 		this.selected = selected;
@@ -68,7 +73,7 @@ public class PlayerStatusTabButton extends Button {
 	 * @param texture the tab texture, or {@code null} for a gradient
 	 * @return this button, for chaining
 	 */
-	public PlayerStatusTabButton background(@Nullable GuiTexture texture) {
+	public ScreenTabs background(@Nullable GuiTexture texture) {
 		this.buttonComponent.texture(texture);
 		return this;
 	}

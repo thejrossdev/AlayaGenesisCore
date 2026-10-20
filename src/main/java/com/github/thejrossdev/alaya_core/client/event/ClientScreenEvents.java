@@ -1,7 +1,7 @@
 package com.github.thejrossdev.alaya_core.client.event;
 
 import com.github.thejrossdev.alaya_core.Alaya_core;
-import com.github.thejrossdev.alaya_core.client.gui.button.PlayerStatusTabButton;
+import com.github.thejrossdev.alaya_core.client.gui.ScreenTabs;
 import com.github.thejrossdev.alaya_core.client.screen.AlayaCenterScreen;
 import com.github.thejrossdev.alaya_core.common.menu.StatusTab;
 import com.github.thejrossdev.alaya_core.init.ModKeyBindings;
@@ -53,9 +53,11 @@ public final class ClientScreenEvents {
 		}
 	}
 
-	private static PlayerStatusTabButton tabButton(StatusTab tab, boolean selected,
-			AbstractContainerScreen<?> screen, int index) {
-		return new PlayerStatusTabButton(tab, selected, screen.getXSize(), 4 + index * 22,
+	private static ScreenTabs tabButton(StatusTab tab, boolean selected,
+										AbstractContainerScreen<?> screen, int index) {
+		return new ScreenTabs(tab, selected,
+				screen.getXSize() + ScreenTabs.COLUMN_GAP,
+				4 + index * ScreenTabs.ROW_STEP,
 				screen::getGuiLeft, screen::getGuiTop,
 				button -> openStatus(tab));
 	}

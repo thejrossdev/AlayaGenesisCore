@@ -1,7 +1,7 @@
 package com.github.thejrossdev.alaya_core.client.screen;
 
 import com.github.thejrossdev.alaya_core.client.gui.GuiTextures;
-import com.github.thejrossdev.alaya_core.client.gui.button.PlayerStatusTabButton;
+import com.github.thejrossdev.alaya_core.client.gui.ScreenTabs;
 import com.github.thejrossdev.alaya_core.client.gui.render.GuiTexture;
 import com.github.thejrossdev.alaya_core.client.gui.widget.HeaderComponent;
 import com.github.thejrossdev.alaya_core.client.gui.widget.PanelComponent;
@@ -114,11 +114,13 @@ public class AlayaCenterScreen extends Screen implements BaseScreen {
 		int index = 0;
 
 		for (StatusTab tab : StatusTab.values()) {
-			addRenderableWidget(new PlayerStatusTabButton(tab, tab == this.tab, 2, 6 + index * 26,
+			addRenderableWidget(new ScreenTabs(tab, tab == this.tab,
+					ScreenTabs.COLUMN_GAP, 6 + index * ScreenTabs.ROW_STEP,
 					() -> this.panelLeft() + this.panelWidth(), this::panelTop,
 					button -> this.switchTo(tab)));
 			index++;
 		}
+
 	}
 
 	/**
