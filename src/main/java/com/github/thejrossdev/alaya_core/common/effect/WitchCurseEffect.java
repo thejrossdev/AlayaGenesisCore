@@ -29,11 +29,11 @@ import java.util.List;
  */
 public class WitchCurseEffect extends MobEffect {
 	/** Attack damage penalty; vanilla multiplies it by {@code amplifier + 1}. */
-	private static final double ATTACK_DAMAGE_PENALTY = -0.30D;
+	private static final double ATTACK_DAMAGE_PENALTY = -0.10D;
 	/** Movement speed penalty; vanilla multiplies it by {@code amplifier + 1}. */
-	private static final double MOVEMENT_SPEED_PENALTY = -0.15D;
+	private static final double MOVEMENT_SPEED_PENALTY = -0.05D;
 	/** Flat luck penalty, shown in vanilla as worse loot and fishing results. */
-	private static final double LUCK_PENALTY = -3.0D;
+	private static final double LUCK_PENALTY = -2.0D;
 
 	private static final String ATTACK_DAMAGE_MODIFIER_ID = "6d1f0f7a-3f1c-4a0e-9d1b-5a5a1c9b3e01";
 	private static final String MOVEMENT_SPEED_MODIFIER_ID = "6d1f0f7a-3f1c-4a0e-9d1b-5a5a1c9b3e02";
