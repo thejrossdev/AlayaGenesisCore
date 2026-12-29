@@ -24,7 +24,7 @@ public class CurseConfigData {
 	public static class Curse {
 		/** Probability of a curse per check, as a fraction of one. */
 		@SerializedName("chance")
-		public double chance = 0.20D;
+		public double chance = 0.05D;
 
 		/** How often a witch tries to curse, in ticks. */
 		@SerializedName("check_interval_ticks")
@@ -32,7 +32,7 @@ public class CurseConfigData {
 
 		/** Maximum distance in blocks between a witch and its target. */
 		@SerializedName("max_distance")
-		public double maxDistance = 12.0D;
+		public double maxDistance = 16.0D;
 	}
 
 	/**

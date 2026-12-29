@@ -25,7 +25,7 @@ public class LevelingConfigData {
         public int maxLevel = 100;
 
         @SerializedName("exponent_base")
-        public double exponentBase = 1.6;
+        public double exponentBase = 1.56;
 
         @SerializedName("exponent_multiplier")
         public double exponentMultiplier = 88.0;
@@ -50,7 +50,7 @@ public class LevelingConfigData {
 
     public static class MobExperience {
         @SerializedName("base_xp")
-        public int baseXp = 10;
+        public int baseXp = 8;
 
         @SerializedName("xp_multiplier")
         public double xpMultiplier = 1.0;
