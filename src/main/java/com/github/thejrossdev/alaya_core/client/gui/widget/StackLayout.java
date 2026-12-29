@@ -209,6 +209,210 @@ public class StackLayout {
 	}
 
 	/**
+	 * Paints the overlays of the controls, such as an open dropdown.
+	 *
+	 * <p>Called after the whole stack is drawn, so a popup opened by a control near the top
+	 * covers the controls below it instead of being covered by them.</p>
+	 *
+	 * @param graphics the draw context
+	 * @param font the font to measure and draw with
+	 * @param baseAlpha alpha applied to the whole stack
+	 */
+	public void renderOverlays(GuiGraphics graphics, Font font, float baseAlpha) {
+		for (Entry entry : this.entries) {
+			if (entry.component instanceof InputTarget target && target.hasOpenOverlay()) {
+				target.renderOverlay(graphics, font, baseAlpha);
+			}
+		}
+	}
+
+	/**
+	 * Routes a click to the controls, giving an open overlay the first chance.
+	 *
+	 * <p>An open dropdown wins over everything else, because the player is clearly aiming at
+	 * the list in front of them. A click that no control claims closes every overlay and drops
+	 * the focus, which is how a dropdown is dismissed by clicking away from it.</p>
+	 *
+	 * <p>Every control is offered the click even after one has claimed it. That is the fix for
+	 * two fields keeping their carets at once: a control only learns that the focus left it
+	 * when the click it missed arrives, so stopping at the first hit would leave whichever
+	 * control comes earlier in the stack holding a focus nobody took away.</p>
+	 *
+	 * @param pointX click X
+	 * @param pointY click Y
+	 * @param button the mouse button
+	 * @return {@code true} when a control consumed the click
+	 */
+	public boolean mouseClicked(double pointX, double pointY, int button) {
+		InputTarget claimedBy = null;
+
+		// An open overlay is in front of everything, so it is offered the click first.
+		for (Entry entry : this.entries) {
+			if (entry.component instanceof InputTarget target && target.hasOpenOverlay()
+					&& target.mouseClicked(pointX, pointY, button)) {
+				claimedBy = target;
+				break;
+			}
+		}
+
+		if (claimedBy == null) {
+			for (Entry entry : this.entries) {
+				if (entry.component instanceof InputTarget target
+						&& target.mouseClicked(pointX, pointY, button)) {
+					claimedBy = target;
+				break;
+				}
+			}
+		}
+
+		if (claimedBy != null) {
+			this.dismissOtherOverlays(claimedBy);
+
+			// Every control but the one that claimed the click gives up the focus. Running the
+			// whole list is what keeps the focus exclusive: a control releases the focus when
+			// the click it missed reaches it, and breaking out of the loop early is exactly how
+				// two inputs ended up with two carets.
+			for (Entry entry : this.entries) {
+				if (entry.component instanceof InputTarget target && target != claimedBy) {
+					target.setFocused(false);
+				}
+			}
+
+			return true;
+		}
+
+		// Nothing claimed the click, so it landed on empty space: dismiss the open menus and
+		// drop the focus, matching what every desktop interface does.
+		this.dismissAll();
+		return false;
+	}
+
+	/**
+	 * Routes a key press to the focused control.
+	 *
+	 * @param keyCode the key code
+	 * @param scanCode the scan code
+	 * @param modifiers the modifier flags
+	 * @return {@code true} when a control consumed the key
+	 */
+	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+		InputTarget focused = this.focusedTarget();
+		return focused != null && focused.keyPressed(keyCode, scanCode, modifiers);
+	}
+
+	/**
+	 * Routes a typed character to the focused control.
+	 *
+	 * @param character the typed character
+	 * @param modifiers the modifier flags
+	 * @return {@code true} when a control consumed the character
+	 */
+	public boolean charTyped(char character, int modifiers) {
+		InputTarget focused = this.focusedTarget();
+		return focused != null && focused.charTyped(character, modifiers);
+	}
+
+	/**
+	 * Routes a scroll to an open overlay.
+	 *
+	 * @param scrollY the scroll amount
+	 * @return {@code true} when a control consumed the scroll
+	 */
+	public boolean mouseScrolled(double scrollY) {
+		for (Entry entry : this.entries) {
+			if (entry.component instanceof InputTarget target && target.hasOpenOverlay()
+					&& target.mouseScrolled(scrollY)) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Returns the control holding the keyboard focus.
+	 *
+	 * @return the focused control, or {@code null}
+	 */
+	public @Nullable InputTarget focusedTarget() {
+		for (Entry entry : this.entries) {
+			if (entry.component instanceof InputTarget target && target.isFocused()) {
+				return target;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Returns whether any control has an open overlay.
+	 *
+	 * @return {@code true} when a dropdown is open
+	 */
+	public boolean hasOpenOverlay() {
+		for (Entry entry : this.entries) {
+			if (entry.component instanceof InputTarget target && target.hasOpenOverlay()) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Closes every overlay that belongs to some other control.
+	 *
+	 * @param owner the control that just claimed the click
+	 */
+	private void dismissOtherOverlays(InputTarget owner) {
+		for (Entry entry : this.entries) {
+			if (entry.component instanceof InputTarget target && target != owner) {
+				target.closeOverlay();
+			}
+		}
+	}
+
+	/**
+	 * Closes every overlay and drops the focus of every control.
+	 */
+	private void dismissAll() {
+		for (Entry entry : this.entries) {
+			if (entry.component instanceof InputTarget target) {
+				target.closeOverlay();
+				target.setFocused(false);
+			}
+		}
+	}
+
+	/**
+	 * Closes every overlay in the stack.
+	 */
+	public void closeOverlays() {
+		for (Entry entry : this.entries) {
+			if (entry.component instanceof InputTarget target) {
+				target.closeOverlay();
+			}
+		}
+	}
+
+	/**
+	 * Forwards the vertical range overlays may occupy to every control.
+	 *
+	 * <p>Called by the panel that is about to render this stack, so a control learns where the
+	 * surface it sits on ends before it has to place its popup.</p>
+	 *
+	 * @param topY the top edge overlays should not cross, in GUI pixels
+	 * @param bottomY the bottom edge overlays should not cross, in GUI pixels
+	 */
+	public void overlayBounds(int topY, int bottomY) {
+		for (Entry entry : this.entries) {
+			if (entry.component instanceof InputTarget target) {
+				target.overlayBounds(topY, bottomY);
+			}
+		}
+	}
+
+	/**
 	 * One component plus its layout preferences.
 	 */
 	private record Entry(GuiComponent component, boolean staggered) {

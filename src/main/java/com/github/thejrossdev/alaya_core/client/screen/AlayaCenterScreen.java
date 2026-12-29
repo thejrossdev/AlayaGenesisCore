@@ -34,7 +34,7 @@ public class AlayaCenterScreen extends Screen implements BaseScreen {
 	/** Width of the frame when the view does not fit its content. */
 	private static final int FRAME_WIDTH = 208;
 	/** Inner padding of the frame, in GUI pixels. */
-	private static final int FRAME_PADDING = 10;
+	private static final int FRAME_PADDING = 6;
 	/** Gap between the header band and the surface, in GUI pixels. */
 	private static final int CONTENT_GAP = 5;
 	/** Inner padding of the surface, in GUI pixels. */
@@ -75,6 +75,7 @@ public class AlayaCenterScreen extends Screen implements BaseScreen {
 	private static BaseView viewFor(StatusTab tab) {
 		return switch (tab) {
 			case LEVELING -> new LevelingView();
+			case WIDGETS -> new WidgetsView();
 			case INVENTORY -> new LevelingView();
 		};
 	}
@@ -88,23 +89,57 @@ public class AlayaCenterScreen extends Screen implements BaseScreen {
 
 	/**
 	 * Rebuilds the pieces of the frame from the current view.
+	 *
+	 * <p>The surface is measured again from scratch on every rebuild, so a view that has
+	 * added or removed a piece gets a frame of the right size instead of the size of its
+	 * previous content.</p>
 	 */
 	private void rebuild() {
 		this.view.refresh();
 
-		HeaderComponent header = new HeaderComponent(this.view.headerTitle(), this.view.headerIcon())
-				.status(this.view.headerStatus());
+		if (this.view instanceof WidgetsView widgetsView) {
+			// A checkbox inside the gallery changes its own height, so the frame has to be
+			// measured again after the switch is flipped.
+			widgetsView.onLayoutChanged(this::rebuildFrame);
+		}
+
+		this.frameContent.clear();
+		this.frameContent.add(new HeaderComponent(this.view.headerTitle(), this.view.headerIcon())
+				.status(this.view.headerStatus()));
+		this.frameContent.add(this.surface());
+		this.frame.fitContent(this.view.fitsContent());
+		this.frame.invalidate();
+	}
+
+	/**
+	 * Rebuilds only the frame around the content.
+	 *
+	 * <p>Separate from {@link #rebuild()} because a change inside a view must not refresh the
+	 * view: refreshing it would throw away the pieces the player is interacting with, losing
+	 * the focus of a field that was just clicked.</p>
+	 */
+	private void rebuildFrame() {
+		this.frameContent.clear();
+		this.frameContent.add(new HeaderComponent(this.view.headerTitle(), this.view.headerIcon())
+				.status(this.view.headerStatus()));
+		this.frameContent.add(this.surface());
+		this.frame.invalidate();
+	}
+
+	/**
+	 * Creates the recessed surface the view sits on.
+	 *
+	 * @return a fresh surface around the content of the current view
+	 */
+	private @NotNull PanelComponent surface() {
 		PanelComponent surface = new PanelComponent(this.view.content())
 				.padding(SURFACE_PADDING)
 				.radius(7.0F)
 				.sunken(true)
 				.fitContent(true)
 				.background(GuiTextures.panelSunken());
-
-		this.frameContent.clear();
-		this.frameContent.add(header);
-		this.frameContent.add(surface);
-		this.frame.fitContent(this.view.fitsContent());
+		surface.invalidate();
+		return surface;
 	}
 
 	/**
@@ -202,5 +237,47 @@ public class AlayaCenterScreen extends Screen implements BaseScreen {
 		renderBackground(graphics);
 		renderFrame(graphics, mouseX, mouseY);
 		super.render(graphics, mouseX, mouseY, partialTick);
+
+		// Drawn last so an open dropdown sits above the panel and its tab buttons.
+		this.frame.renderOverlay(graphics, this.font, this.openAlpha());
+	}
+
+	@Override
+	public boolean mouseClicked(double mouseX, double mouseY, int button) {
+		// An open overlay is in front of everything, so it gets the click first. A click that
+		// the panel does not claim falls through to the tab buttons, and the panel has already
+		// dismissed its own menus by then.
+		if (this.frame.mouseClicked(mouseX, mouseY, button)) {
+			return true;
+		}
+
+		return super.mouseClicked(mouseX, mouseY, button);
+	}
+
+	@Override
+	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+		if (this.frame.keyPressed(keyCode, scanCode, modifiers)) {
+			return true;
+		}
+
+		return super.keyPressed(keyCode, scanCode, modifiers);
+	}
+
+	@Override
+	public boolean charTyped(char character, int modifiers) {
+		if (this.frame.charTyped(character, modifiers)) {
+			return true;
+		}
+
+		return super.charTyped(character, modifiers);
+	}
+
+	@Override
+	public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
+		if (this.frame.mouseScrolled(scrollY)) {
+			return true;
+		}
+
+		return super.mouseScrolled(mouseX, mouseY, scrollY);
 	}
 }

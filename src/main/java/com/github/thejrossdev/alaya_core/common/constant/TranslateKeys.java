@@ -37,8 +37,21 @@ public class TranslateKeys {
     // Status screen tabs
     TABS_INVENTORY = translateModKey("tabs", "inventory"),
             TABS_LEVELING = translateModKey("tabs", "leveling"),
+            TABS_WIDGETS = translateModKey("tabs", "widgets"),
             TABS_COMING_SOON = translateModKey("tabs", "coming_soon"),
             TABS_MISSING = translateModKey("tabs", "missing"),
+
+    // Widget gallery
+    WIDGETS_PLAYER = translateModKey("widgets", "player"),
+            WIDGETS_ENTITY = translateModKey("widgets", "entity"),
+            WIDGETS_SHOW_PLAYER = translateModKey("widgets", "show_player"),
+            WIDGETS_FOLLOW_CURSOR = translateModKey("widgets", "follow_cursor"),
+            WIDGETS_NAME = translateModKey("widgets", "name"),
+            WIDGETS_NAME_HINT = translateModKey("widgets", "name_hint"),
+            WIDGETS_COUNT = translateModKey("widgets", "count"),
+            WIDGETS_MATERIAL = translateModKey("widgets", "material"),
+            WIDGETS_PICK_MATERIAL = translateModKey("widgets", "pick_material"),
+            WIDGETS_STATE = translateModKey("widgets", "state"),
 
     // Status screen content
     STATUS_LEVEL = translateModKey("status", "level"),

@@ -48,6 +48,19 @@ public class LanguageProviderEn extends LanguageProvider {
         // Status screen
         add(TranslateKeys.TABS_INVENTORY, "Inventory");
         add(TranslateKeys.TABS_LEVELING, "Leveling Stats");
+        add(TranslateKeys.TABS_WIDGETS, "Widgets");
+
+        // Widget gallery
+        add(TranslateKeys.WIDGETS_PLAYER, "Player");
+        add(TranslateKeys.WIDGETS_ENTITY, "Entity");
+        add(TranslateKeys.WIDGETS_SHOW_PLAYER, "Show player");
+        add(TranslateKeys.WIDGETS_FOLLOW_CURSOR, "Follow cursor");
+        add(TranslateKeys.WIDGETS_NAME, "Name");
+        add(TranslateKeys.WIDGETS_NAME_HINT, "Type a name");
+        add(TranslateKeys.WIDGETS_COUNT, "Count");
+        add(TranslateKeys.WIDGETS_MATERIAL, "Material");
+        add(TranslateKeys.WIDGETS_PICK_MATERIAL, "Pick one");
+        add(TranslateKeys.WIDGETS_STATE, "State");
         add(TranslateKeys.STATUS_LEVEL, "Level: %s");
         add(TranslateKeys.STATUS_XP, "%s / %s XP");
         add(TranslateKeys.STATUS_MAX_LEVEL, "Max Level");

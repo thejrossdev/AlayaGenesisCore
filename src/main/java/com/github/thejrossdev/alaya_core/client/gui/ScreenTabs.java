@@ -97,6 +97,7 @@ public class ScreenTabs extends Button {
 		return switch (tab) {
 			case INVENTORY -> new ItemStack(Items.CHEST);
 			case LEVELING -> new ItemStack(Items.EXPERIENCE_BOTTLE);
+			case WIDGETS -> new ItemStack(Items.COMPARATOR);
 		};
 	}
 }

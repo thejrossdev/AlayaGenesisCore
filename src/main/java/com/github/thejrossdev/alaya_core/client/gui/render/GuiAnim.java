@@ -132,6 +132,31 @@ public final class GuiAnim {
 	}
 
 	/**
+	 * Pulls a colour towards its perceived grey, keeping the original alpha.
+	 *
+	 * <p>Used for disabled controls. Mixing towards grey instead of simply lowering the
+	 * alpha keeps the control readable while still reading as unavailable — a flat
+	 * transparency drop makes text on a dark panel disappear entirely.</p>
+	 *
+	 * @param color the source colour
+	 * @param amount how much grey to mix in, {@code 0} keeps the colour and {@code 1} is grey
+	 * @return the desaturated colour
+	 */
+	public static int desaturate(int color, float amount) {
+		float clamped = Mth.clamp(amount, 0.0F, 1.0F);
+		int r = (color >> 16) & 0xFF;
+		int g = (color >> 8) & 0xFF;
+		int b = color & 0xFF;
+		int grey = Math.round(0.299F * r + 0.587F * g + 0.114F * b);
+
+		int mixedR = Math.round(r + (grey - r) * clamped);
+		int mixedG = Math.round(g + (grey - g) * clamped);
+		int mixedB = Math.round(b + (grey - b) * clamped);
+
+		return (color & 0xFF000000) | (mixedR << 16) | (mixedG << 8) | mixedB;
+	}
+
+	/**
 	 * A value that eases towards a target over real time.
 	 *
 	 * <p>Frame-rate independent: {@link #update()} measures the elapsed milliseconds

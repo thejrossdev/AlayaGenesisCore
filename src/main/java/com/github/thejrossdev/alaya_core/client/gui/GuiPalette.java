@@ -81,6 +81,36 @@ public final class GuiPalette {
 	public static final int TAB_HOVER = 0xFF1B2925;
 	public static final int TAB_BORDER = 0xFF34443F;
 
+	// --- Controls -------------------------------------------------------------
+	/** Interior of a text field or a closed select at rest. */
+	public static final int FIELD_BG = 0xFF0D1715;
+	/** Interior of a hovered text field or select. */
+	public static final int FIELD_BG_HOVER = 0xFF13201C;
+	/** Interior of a focused text field. */
+	public static final int FIELD_BG_FOCUS = 0xFF16241F;
+	/** Outline of an idle field. */
+	public static final int FIELD_BORDER = 0xFF2C3A36;
+	/** Outline of a hovered field. */
+	public static final int FIELD_BORDER_HOVER = 0xFF445852;
+	/** Outline of a focused field; the accent is what marks the caret's owner. */
+	public static final int FIELD_BORDER_FOCUS = 0xFF53E5BA;
+	/** Outline of a field holding an invalid value. */
+	public static final int FIELD_BORDER_ERROR = 0xFFE8703F;
+	/** Text selection inside a field. */
+	public static final int FIELD_SELECTION = 0x5553E5BA;
+	/** Background of an open dropdown. */
+	public static final int POPUP_BG = 0xFF16221E;
+	/** Outline of an open dropdown. */
+	public static final int POPUP_BORDER = 0xFF3A4D47;
+	/** A dropdown option under the pointer. */
+	public static final int OPTION_HOVER = 0xFF233530;
+	/** The option currently chosen. */
+	public static final int OPTION_SELECTED = 0xFF1B2B26;
+	/** Scrollbar track inside a dropdown. */
+	public static final int SCROLL_TRACK = 0xFF0F1A17;
+	/** Scrollbar handle. */
+	public static final int SCROLL_HANDLE = 0xFF3E544D;
+
 	private GuiPalette() {
 	}
 }

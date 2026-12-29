@@ -50,6 +50,19 @@ public class LanguageProviderRu extends LanguageProvider {
         // Status screen
         add(TranslateKeys.TABS_INVENTORY, "Инвентарь");
         add(TranslateKeys.TABS_LEVELING, "Статистика уровней");
+        add(TranslateKeys.TABS_WIDGETS, "Виджеты");
+
+        // Widget gallery
+        add(TranslateKeys.WIDGETS_PLAYER, "Игрок");
+        add(TranslateKeys.WIDGETS_ENTITY, "Сущность");
+        add(TranslateKeys.WIDGETS_SHOW_PLAYER, "Показывать игрока");
+        add(TranslateKeys.WIDGETS_FOLLOW_CURSOR, "Следить за курсором");
+        add(TranslateKeys.WIDGETS_NAME, "Имя");
+        add(TranslateKeys.WIDGETS_NAME_HINT, "Введите имя");
+        add(TranslateKeys.WIDGETS_COUNT, "Количество");
+        add(TranslateKeys.WIDGETS_MATERIAL, "Материал");
+        add(TranslateKeys.WIDGETS_PICK_MATERIAL, "Выберите");
+        add(TranslateKeys.WIDGETS_STATE, "Состояние");
         add(TranslateKeys.STATUS_LEVEL, "Уровень: %s");
         add(TranslateKeys.STATUS_XP, "%s / %s ОП");
         add(TranslateKeys.STATUS_MAX_LEVEL, "Максимальный уровень");

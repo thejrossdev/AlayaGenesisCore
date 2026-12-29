@@ -40,7 +40,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * @since 1.0
  */
-public class PanelComponent implements GuiComponent {
+public class PanelComponent implements GuiComponent, InputTarget {
 	/** Default inner padding in GUI pixels. */
 	public static final int DEFAULT_PADDING = 12;
 
@@ -204,6 +204,19 @@ public class PanelComponent implements GuiComponent {
 		return this.measuredContentHeight;
 	}
 
+	/**
+	 * Forgets the cached measurement of the content.
+	 *
+	 * <p>A view can add or remove pieces through {@link #content()} without going through
+	 * {@link #add(GuiComponent)}, so it has to say when the size may have changed; without
+	 * that the panel would keep reporting the size of its old content.</p>
+	 */
+	public void invalidate() {
+		this.measuredContentWidth = -1;
+		this.measuredContentHeight = -1;
+		this.content.invalidate();
+	}
+
 	@Override
 	public int preferredWidth(Font font) {
 		if (!this.fitContent) {
@@ -241,6 +254,11 @@ public class PanelComponent implements GuiComponent {
 	public void render(GuiGraphics graphics, Font font, int x, int y, int width, float alpha) {
 		int panelWidth = this.fitContent ? Math.min(width, this.preferredWidth(font)) : width;
 		int height = this.preferredHeight(font, panelWidth);
+
+		// Remembered for the overlay pass, which happens after this paint and needs to know
+		// where the surface ends so a popup can be kept inside it.
+		this.paintedY = y;
+		this.paintedHeight = height;
 
 		if (this.sunken) {
 			if (this.background != null) {
@@ -280,5 +298,117 @@ public class PanelComponent implements GuiComponent {
 
 		this.content.render(graphics, font, x + this.padding, y + this.padding,
 				Math.max(0, panelWidth - this.padding * 2), alpha);
+	}
+
+	/**
+	 * Paints the overlays of the controls inside the panel, such as an open dropdown.
+	 *
+	 * <p>Delegates to the content stack, which knows where each control ended up. A screen
+	 * calls this after it has painted every panel, so a popup is never covered by a sibling.</p>
+	 *
+	 * <p>The overlay pass is also when the panel tells its controls where the surface ends.
+	 * The bounds of the last paint are used, which keeps the range in sync with what the
+	 * player is looking at even while the open animation of the frame is still running.</p>
+	 *
+	 * @param graphics the draw context
+	 * @param font the font to measure and draw with
+	 * @param alpha animation alpha
+	 */
+	@Override
+	public void renderOverlay(GuiGraphics graphics, Font font, float alpha) {
+		this.content.overlayBounds(this.paintedY + OVERLAY_MARGIN, this.paintedY + this.paintedHeight - OVERLAY_MARGIN);
+		this.content.renderOverlays(graphics, font, alpha);
+	}
+
+	/**
+	 * Vertical clearance kept between an overlay and the edge of the panel.
+	 *
+	 * <p>Without it a popup opening above its field would touch the outline of the panel
+	 * exactly, which reads as a rendering slip rather than as a margin.</p>
+	 */
+	private static final int OVERLAY_MARGIN = 1;
+
+	/** Top edge of the last paint, for overlay placement. */
+	private int paintedY;
+	/** Height of the last paint, for overlay placement. */
+	private int paintedHeight;
+
+	/**
+	 * Routes a click to the controls inside the panel.
+	 *
+	 * @param pointX click X
+	 * @param pointY click Y
+	 * @param button the mouse button
+	 * @return {@code true} when a control consumed the click
+	 */
+	@Override
+	public boolean mouseClicked(double pointX, double pointY, int button) {
+		return this.content.mouseClicked(pointX, pointY, button);
+	}
+
+	/**
+	 * Routes a key press to the focused control inside the panel.
+	 *
+	 * @param keyCode the key code
+	 * @param scanCode the scan code
+	 * @param modifiers the modifier flags
+	 * @return {@code true} when a control consumed the key
+	 */
+	@Override
+	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+		return this.content.keyPressed(keyCode, scanCode, modifiers);
+	}
+
+	/**
+	 * Routes a typed character to the focused control inside the panel.
+	 *
+	 * @param character the typed character
+	 * @param modifiers the modifier flags
+	 * @return {@code true} when a control consumed the character
+	 */
+	@Override
+	public boolean charTyped(char character, int modifiers) {
+		return this.content.charTyped(character, modifiers);
+	}
+
+	/**
+	 * Routes a scroll to an open overlay inside the panel.
+	 *
+	 * @param scrollY the scroll amount
+	 * @return {@code true} when a control consumed the scroll
+	 */
+	@Override
+	public boolean mouseScrolled(double scrollY) {
+		return this.content.mouseScrolled(scrollY);
+	}
+
+	/**
+	 * Returns whether any control inside the panel has an open overlay.
+	 *
+	 * @return {@code true} when a dropdown is open
+	 */
+	@Override
+	public boolean hasOpenOverlay() {
+		return this.content.hasOpenOverlay();
+	}
+
+	@Override
+	public boolean isFocused() {
+		return this.content.focusedTarget() != null;
+	}
+
+	@Override
+	public void setFocused(boolean focused) {
+		if (!focused) {
+			InputTarget target = this.content.focusedTarget();
+			if (target != null) {
+				target.setFocused(false);
+			}
+		}
+	}
+
+	@Override
+	public void closeOverlay() {
+		this.content.closeOverlays();
 	}
 }
