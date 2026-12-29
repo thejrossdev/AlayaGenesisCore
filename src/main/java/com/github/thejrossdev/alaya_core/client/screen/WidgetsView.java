@@ -111,7 +111,8 @@ public class WidgetsView implements BaseView {
 
 	@Override
 	public Component headerTitle() {
-		return StatusTab.WIDGETS.displayName();
+		return Component.empty();
+//		return StatusTab.WIDGETS.displayName();
 	}
 
 	@Override

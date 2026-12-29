@@ -75,7 +75,7 @@ public class AlayaCenterScreen extends Screen implements BaseScreen {
 	private static BaseView viewFor(StatusTab tab) {
 		return switch (tab) {
 			case LEVELING -> new LevelingView();
-			case WIDGETS -> new WidgetsView();
+//			case WIDGETS -> new WidgetsView();
 			case INVENTORY -> new LevelingView();
 		};
 	}
@@ -257,6 +257,13 @@ public class AlayaCenterScreen extends Screen implements BaseScreen {
 	@Override
 	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
 		if (this.frame.keyPressed(keyCode, scanCode, modifiers)) {
+			return true;
+		}
+
+		// The window is opened from the inventory, so it closes on the same key that
+		// closes the inventory instead of forcing the player to hunt for Esc.
+		if (this.minecraft != null && this.minecraft.options.keyInventory.matches(keyCode, scanCode)) {
+			this.onClose();
 			return true;
 		}
 

@@ -19,9 +19,9 @@ public enum StatusTab {
 	/** Vanilla player inventory screen. */
 	INVENTORY,
 	/** Leveling stats tab. */
-	LEVELING,
+	LEVELING;
 	/** Gallery of the interface controls. */
-	WIDGETS;
+//	WIDGETS;
 
 	/**
 	 * Returns the translatable display name used for the screen title and the tab tooltip.
@@ -32,7 +32,7 @@ public enum StatusTab {
 		return Component.translatable(switch (this) {
 			case INVENTORY -> TranslateKeys.TABS_INVENTORY;
 			case LEVELING -> TranslateKeys.TABS_LEVELING;
-			case WIDGETS -> TranslateKeys.TABS_WIDGETS;
+//			case WIDGETS -> TranslateKeys.TABS_WIDGETS;
 		});
 	}
 }
