@@ -34,6 +34,39 @@ public class TranslateKeys {
     COMMAND_PLAYER_ONLY = translateModKey("command.player_only"),
             COMMAND_NO_PERM = translateModKey("command.no_permission"),
 
+    // Status screen tabs
+    TABS_INVENTORY = translateModKey("tabs", "inventory"),
+            TABS_LEVELING = translateModKey("tabs", "leveling"),
+            TABS_WIDGETS = translateModKey("tabs", "widgets"),
+            TABS_COMING_SOON = translateModKey("tabs", "coming_soon"),
+            TABS_MISSING = translateModKey("tabs", "missing"),
+
+    // Widget gallery
+    WIDGETS_PLAYER = translateModKey("widgets", "player"),
+            WIDGETS_ENTITY = translateModKey("widgets", "entity"),
+            WIDGETS_SHOW_PLAYER = translateModKey("widgets", "show_player"),
+            WIDGETS_FOLLOW_CURSOR = translateModKey("widgets", "follow_cursor"),
+            WIDGETS_NAME = translateModKey("widgets", "name"),
+            WIDGETS_NAME_HINT = translateModKey("widgets", "name_hint"),
+            WIDGETS_COUNT = translateModKey("widgets", "count"),
+            WIDGETS_MATERIAL = translateModKey("widgets", "material"),
+            WIDGETS_PICK_MATERIAL = translateModKey("widgets", "pick_material"),
+            WIDGETS_STATE = translateModKey("widgets", "state"),
+
+    // Status screen content
+    STATUS_LEVEL = translateModKey("status", "level"),
+            STATUS_XP = translateModKey("status", "xp"),
+            STATUS_MAX_LEVEL = translateModKey("status", "max_level"),
+            STATUS_LEVEL_SHORT = translateModKey("status", "level_short"),
+            STATUS_LEVEL_LABEL = translateModKey("status", "level_label"),
+            STATUS_XP_LABEL = translateModKey("status", "xp_label"),
+            STATUS_XP_VALUE = translateModKey("status", "xp_value"),
+            STATUS_PROGRESS_LABEL = translateModKey("status", "progress_label"),
+
+    // Keybinds
+    KEY_CATEGORY = "key.categories." + Alaya_core.MODID,
+            KEY_OPEN_STATUS = "key." + Alaya_core.MODID + ".open_status",
+
     // Leveling
     LEVELING_XP_GRAINED = translateModKey("xp_gained"),
             LEVELING_LEVELS_EMPTY = translateModKey("levels_empty"),
@@ -43,5 +76,14 @@ public class TranslateKeys {
             LEVELING_INFO_XP = translateModKey("info_xp"),
             LEVELING_SET_LEVEL = translateModKey("set_level"),
             LEVELING_SET_XP = translateModKey("set_xp"),
-            LEVELING_LEVEL_UP = translateModKey("level_up");
+            LEVELING_LEVEL_UP = translateModKey("level_up"),
+
+    // Witch curse
+    CURSE_APPLIED = translateModKey("curse.applied"),
+            CURSE_LIFTED_BY_KILL = translateModKey("curse.lifted_by_kill"),
+            CURSE_LIFTED_BY_POTION = translateModKey("curse.lifted_by_potion"),
+            CURSE_ALREADY_CURSED = translateModKey("curse.already_cursed"),
+            CURSE_COMMAND_APPLIED = translateModKey("curse.command_applied"),
+            CURSE_COMMAND_CLEARED = translateModKey("curse.command_cleared"),
+            CURSE_COMMAND_TARGET_MISSING = translateModKey("curse.command_target_missing");
 }

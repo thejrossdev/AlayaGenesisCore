@@ -1,5 +1,6 @@
 package com.github.thejrossdev.alaya_core.config.leveling;
 
+import com.github.thejrossdev.alaya_core.common.features.leveling.LevelXpCache;
 import com.github.thejrossdev.alaya_core.config.JsonConfig;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -70,7 +71,7 @@ public class LevelingConfig extends JsonConfig<LevelingConfigData> {
 
     @Override
     protected void onLoaded() {
-        com.github.thejrossdev.alaya_core.common.leveling.LevelXpCache.reload();
+        LevelXpCache.reload();
         getMobAttributes();
     }
 

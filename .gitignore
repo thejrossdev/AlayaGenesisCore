@@ -1,6 +1,11 @@
 # User-specific stuff
 .idea/
 .continue
+.classpath
+.factorypath
+.project
+bin
+.settings
 
 *.iml
 *.ipr

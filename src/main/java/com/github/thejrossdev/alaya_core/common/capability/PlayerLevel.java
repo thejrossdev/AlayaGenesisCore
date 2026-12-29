@@ -1,6 +1,6 @@
 package com.github.thejrossdev.alaya_core.common.capability;
 
-import com.github.thejrossdev.alaya_core.common.leveling.LevelXpCache;
+import com.github.thejrossdev.alaya_core.common.features.leveling.LevelXpCache;
 import net.minecraft.nbt.CompoundTag;
 
 public class PlayerLevel implements IPlayerLevel {

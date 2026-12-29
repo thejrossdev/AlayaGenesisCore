@@ -2,7 +2,7 @@ package com.github.thejrossdev.alaya_core.compat.jade;
 
 import com.github.thejrossdev.alaya_core.Alaya_core;
 import com.github.thejrossdev.alaya_core.common.constant.TranslateKeys;
-import com.github.thejrossdev.alaya_core.common.leveling.MobLevelManager;
+import com.github.thejrossdev.alaya_core.common.features.leveling.MobLevelManager;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;

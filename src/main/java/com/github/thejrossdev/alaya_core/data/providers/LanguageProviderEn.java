@@ -44,6 +44,49 @@ public class LanguageProviderEn extends LanguageProvider {
         add(TranslateKeys.TOOLTIP_KEY_CTRL, "§7Press §eCTRL §7for statistics");
         add(TranslateKeys.TOOLTIP_KEY_SHIFT, "§7Press §eSHIFT §7for tips");
         add(TranslateKeys.TOOLTIP_KEY_ALT_CTRL, "§7Press §eALT+CTRL §7for hidden data");
+
+        // Status screen
+        add(TranslateKeys.TABS_INVENTORY, "Inventory");
+        add(TranslateKeys.TABS_LEVELING, "Leveling Stats");
+        add(TranslateKeys.TABS_WIDGETS, "Widgets");
+
+        // Widget gallery
+        add(TranslateKeys.WIDGETS_PLAYER, "Player");
+        add(TranslateKeys.WIDGETS_ENTITY, "Entity");
+        add(TranslateKeys.WIDGETS_SHOW_PLAYER, "Show player");
+        add(TranslateKeys.WIDGETS_FOLLOW_CURSOR, "Follow cursor");
+        add(TranslateKeys.WIDGETS_NAME, "Name");
+        add(TranslateKeys.WIDGETS_NAME_HINT, "Type a name");
+        add(TranslateKeys.WIDGETS_COUNT, "Count");
+        add(TranslateKeys.WIDGETS_MATERIAL, "Material");
+        add(TranslateKeys.WIDGETS_PICK_MATERIAL, "Pick one");
+        add(TranslateKeys.WIDGETS_STATE, "State");
+        add(TranslateKeys.STATUS_LEVEL, "Level: %s");
+        add(TranslateKeys.STATUS_XP, "%s / %s XP");
+        add(TranslateKeys.STATUS_MAX_LEVEL, "Max Level");
+        add(TranslateKeys.STATUS_LEVEL_SHORT, "Lv %s");
+        add(TranslateKeys.STATUS_LEVEL_LABEL, "Level");
+        add(TranslateKeys.STATUS_XP_LABEL, "Experience");
+        add(TranslateKeys.STATUS_XP_VALUE, "%s / %s");
+        add(TranslateKeys.STATUS_PROGRESS_LABEL, "Progress to next level");
+        add(TranslateKeys.KEY_CATEGORY, "Alaya Core");
+        add(TranslateKeys.KEY_OPEN_STATUS, "Open Status Screen");
+
+        // Witch curse
+        add(TranslateKeys.CURSE_APPLIED, "§5A witch has cursed you. The curse will not fade.");
+        add(TranslateKeys.CURSE_LIFTED_BY_KILL, "§aThe witch is dead and her curse is broken.");
+        add(TranslateKeys.CURSE_LIFTED_BY_POTION, "§aThe curse has been lifted.");
+        add(TranslateKeys.CURSE_ALREADY_CURSED, "§7You are already cursed.");
+        add(TranslateKeys.CURSE_COMMAND_APPLIED, "§5Curse applied to %s.");        add(TranslateKeys.CURSE_COMMAND_CLEARED, "§aCurse lifted from %s.");
+        add(TranslateKeys.CURSE_COMMAND_TARGET_MISSING, "§cPlayer not found.");
+
+        // Effects and potions
+        add("effect.alaya_core.witch_curse", "Witch's Curse");
+        add("effect.alaya_core.curse_break", "Curse Breaking");
+        add("item.minecraft.potion.effect.curse_break", "Potion of Curse Breaking");
+        add("item.minecraft.splash_potion.effect.curse_break", "Splash Potion of Curse Breaking");
+        add("item.minecraft.lingering_potion.effect.curse_break", "Lingering Potion of Curse Breaking");
+        add("item.minecraft.tipped_arrow.effect.curse_break", "Arrow of Curse Breaking");
     }
 
     public void specialText(Item key, String type, String translation) {
