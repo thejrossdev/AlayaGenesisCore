@@ -101,6 +101,11 @@ minecraft {
 
 		client {
 			property 'forge.enabledGameTestNamespaces', mod_id
+
+			dependencies {
+				implementation fg.deobf("maven.modrinth:GchcoXML:iQ1SwGc3")
+				implementation fg.deobf("maven.modrinth:sk9rgfiA:UTbfe5d1")
+			}
 		}
 
 		server {
@@ -170,19 +175,19 @@ dependencies {
 	runtimeOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
 
 	// Jade (modrinth Maven)
-	implementation fg.deobf("maven.modrinth:jade:11.13.2+forge")
+	compileOnly fg.deobf("maven.modrinth:jade:11.13.2+forge")
 
 	// Epic Fight (Modrinth Maven)
-	implementation fg.deobf("maven.modrinth:epic-fight:20.14.16-mc1.20.1-forge")
+	runtimeOnly fg.deobf("maven.modrinth:epic-fight:20.14.16-mc1.20.1-forge")
 
 	// Curios API
-	implementation fg.deobf("curse.maven:curios-309927:6418456")
+	compileOnly fg.deobf("curse.maven:curios-309927:6418456")
 
 	// Apothic Attributes
-	implementation fg.deobf("maven.modrinth:${apothic_attributes_version_key}")
+	runtimeOnly fg.deobf("maven.modrinth:${apothic_attributes_version_key}")
 
 	// Placebo lib
-	implementation fg.deobf("maven.modrinth:${placebo_verion_key}")
+	runtimeOnly fg.deobf("maven.modrinth:${placebo_verion_key}")
 
 	implementation fg.deobf("maven.modrinth:${kubejs_version_key}")
 	implementation fg.deobf("maven.modrinth:${rhino_version_key}")
